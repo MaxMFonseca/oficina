@@ -1,4 +1,4 @@
-#include "Database.h"
+#include "Schema.h"
 
 #include <QDir>
 #include <QQmlContext>
@@ -20,6 +20,7 @@ int main(int argc, char *argv[])
         if (!directory.mkpath("."))
             throw std::runtime_error("Falha ao criar a pasta de dados.");
         db = std::make_unique<Database>(directory.filePath("oficina.sqlite"));
+        prepareWorkshop(*db);
         engine.load(QUrl("qrc:/qml/Main.qml"));
     } catch (const std::exception &error) {
         engine.rootContext()->setContextProperty("startupError", QString::fromUtf8(error.what()));

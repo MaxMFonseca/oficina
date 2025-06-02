@@ -1,0 +1,24 @@
+#include "Schema.h"
+
+void migrate(Database &db, const QList<QStringList> &versions)
+{
+    db.transact([&] {
+        auto query = db.execute("PRAGMA user_version");
+        query.next();
+        const int current = query.value(0).toInt();
+        query.finish();
+        if (current > versions.size())
+            throw std::runtime_error("O banco foi criado por uma versão mais recente.");
+        for (int i = current; i < versions.size(); ++i) {
+            for (const QString &sql : versions.at(i))
+                db.execute(sql);
+            db.execute(QString("PRAGMA user_version = %1").arg(i + 1));
+        }
+    });
+}
+
+void prepareWorkshop(Database &db)
+{
+    migrate(db, {
+    });
+}
