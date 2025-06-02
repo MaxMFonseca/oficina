@@ -9,6 +9,19 @@ class WorkshopTest : public QObject
     Q_OBJECT
 
 private slots:
+    void multipleVehicles()
+    {
+        Database db(":memory:");
+        prepareWorkshop(db);
+        Workshop shop(db);
+        QVERIFY(shop.addClient("Ana", ""));
+        QVERIFY(shop.addVehicle(1, "abc-1234", "Uno"));
+        QVERIFY(shop.addVehicle(1, "bcd-2345", "Ka"));
+        QVERIFY(!shop.addVehicle(1, "ABC1234", "Uno"));
+        QVERIFY(!shop.addVehicle(42, "ZZZ0001", "Fox"));
+        QCOMPARE(shop.vehicles(1).size(), 2);
+    }
+
     void clientsPersist()
     {
         Database db(":memory:");

@@ -16,6 +16,9 @@ public:
 
     Q_INVOKABLE bool editClient(int id, const QString &name, const QString &phone);
 
+    Q_INVOKABLE QVariantList vehicles(int clientId);
+    Q_INVOKABLE bool addVehicle(int clientId, const QString &plate, const QString &model);
+
 signals:
     void changed();
     void failed(const QString &message);

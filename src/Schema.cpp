@@ -23,5 +23,8 @@ void prepareWorkshop(Database &db)
         {
             R"(CREATE TABLE clients(id INTEGER PRIMARY KEY, name TEXT NOT NULL CHECK(length(trim(name)) > 0), phone TEXT))"
         },
+        {
+            R"(CREATE TABLE vehicles(id INTEGER PRIMARY KEY, client_id INTEGER NOT NULL REFERENCES clients(id), plate TEXT NOT NULL UNIQUE CHECK(length(plate)>0), model TEXT NOT NULL CHECK(length(trim(model))>0)))"
+        },
     });
 }

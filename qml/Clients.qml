@@ -24,4 +24,8 @@ RecordPage {
                 page.choose(null)
         }
     }
+    Vehicles {
+        visible: page.selected !== null
+        clientId: page.selected?.id ?? 0
+    }
 }
