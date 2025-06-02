@@ -14,6 +14,8 @@ public:
     Q_INVOKABLE QVariantList clients();
     Q_INVOKABLE bool addClient(const QString &name, const QString &phone);
 
+    Q_INVOKABLE bool editClient(int id, const QString &name, const QString &phone);
+
 signals:
     void changed();
     void failed(const QString &message);

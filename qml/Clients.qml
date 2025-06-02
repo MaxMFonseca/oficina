@@ -8,16 +8,20 @@ RecordPage {
     singular: "Cliente"
     secondary: "phone"
     records: { workshop.revision; return workshop.clients() }
-    Entry { id: clientName; caption: "Nome"; text: page.selected?.name ?? "" }
-    Entry { id: phone; caption: "Telefone"; text: page.selected?.phone ?? "" }
+    onEditRecord: record => {
+        clientName.text = record?.name ?? ""
+        phone.text = record?.phone ?? ""
+    }
+    Entry { id: clientName; caption: "Nome" }
+    Entry { id: phone; caption: "Telefone" }
     Button {
-        text: "Cadastrar cliente"
-        enabled: !page.selected && clientName.text.trim().length > 0
+        text: page.selected ? "Salvar alterações" : "Cadastrar cliente"
+        enabled: clientName.text.trim().length > 0
         onClicked: {
-            if (workshop.addClient(clientName.text, phone.text)) {
-                clientName.text = ""
-                phone.text = ""
-            }
+            const ok = page.selected ? workshop.editClient(page.selected.id, clientName.text, phone.text)
+                                     : workshop.addClient(clientName.text, phone.text)
+            if (ok)
+                page.choose(null)
         }
     }
 }

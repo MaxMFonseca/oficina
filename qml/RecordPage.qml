@@ -8,6 +8,11 @@ ColumnLayout {
     property string singular
     property var records: []
     property var selected: null
+    signal editRecord(var record)
+    function choose(record) {
+        selected = record
+        editRecord(record)
+    }
     property string secondary: ""
     default property alias fields: editor.data
     spacing: 16
@@ -25,13 +30,19 @@ ColumnLayout {
                 Button {
                     text: "Adicionar " + root.singular.toLowerCase()
                     Layout.fillWidth: true
-                    onClicked: root.selected = null
+                    onClicked: root.choose(null)
+                }
+                TextField {
+                    id: search
+                    Layout.fillWidth: true
+                    placeholderText: "Pesquisar"
+                    Accessible.name: "Pesquisar registros"
                 }
                 ListView {
                     Layout.fillHeight: true
                     Layout.fillWidth: true
                     clip: true
-                    model: root.records
+                    model: root.records.filter(row => (row.name + " " + (row[root.secondary] ?? "")).toLocaleLowerCase().includes(search.text.trim().toLocaleLowerCase()))
                     ScrollBar.vertical: ScrollBar {}
                     delegate: ItemDelegate {
                         required property var modelData
@@ -39,7 +50,7 @@ ColumnLayout {
                         highlighted: root.selected?.id === modelData.id
                         text: modelData.name + (root.secondary && modelData[root.secondary]
                                 ? "\n" + modelData[root.secondary] : "")
-                        onClicked: root.selected = modelData
+                        onClicked: root.choose(modelData)
                     }
                     Label {
                         anchors.centerIn: parent
