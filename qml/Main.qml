@@ -60,6 +60,23 @@ ApplicationWindow {
             source: window.pages.length ? window.pages[window.page][1] : ""
         }
     }
+    Connections {
+        target: workshop
+        function onFailed(message) {
+            failure.text = message
+            failure.open()
+        }
+    }
+    Dialog {
+        id: failure
+        property string text
+        anchors.centerIn: parent
+        modal: true
+        width: 420
+        title: "Operação não concluída"
+        contentItem: Label { text: failure.text; wrapMode: Text.Wrap }
+        standardButtons: Dialog.Ok
+    }
     property int page: 0
-    property var pages: []
+    property var pages: [["Clientes","Clients.qml"]]
 }

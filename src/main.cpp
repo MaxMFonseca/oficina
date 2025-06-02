@@ -1,4 +1,5 @@
 #include "Schema.h"
+#include "Workshop.h"
 
 #include <QDir>
 #include <QQmlContext>
@@ -14,6 +15,7 @@ int main(int argc, char *argv[])
     app.setApplicationName("Oficina");
     QQuickStyle::setStyle("Fusion");
     std::unique_ptr<Database> db;
+    std::unique_ptr<Workshop> workshop;
     QQmlApplicationEngine engine;
     try {
         const QDir directory(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation));
@@ -21,6 +23,8 @@ int main(int argc, char *argv[])
             throw std::runtime_error("Falha ao criar a pasta de dados.");
         db = std::make_unique<Database>(directory.filePath("oficina.sqlite"));
         prepareWorkshop(*db);
+        workshop = std::make_unique<Workshop>(*db);
+        engine.rootContext()->setContextProperty("workshop", workshop.get());
         engine.load(QUrl("qrc:/qml/Main.qml"));
     } catch (const std::exception &error) {
         engine.rootContext()->setContextProperty("startupError", QString::fromUtf8(error.what()));

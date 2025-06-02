@@ -20,5 +20,8 @@ void migrate(Database &db, const QList<QStringList> &versions)
 void prepareWorkshop(Database &db)
 {
     migrate(db, {
+        {
+            R"(CREATE TABLE clients(id INTEGER PRIMARY KEY, name TEXT NOT NULL CHECK(length(trim(name)) > 0), phone TEXT))"
+        },
     });
 }

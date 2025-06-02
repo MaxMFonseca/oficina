@@ -1,0 +1,26 @@
+#pragma once
+
+#include "Database.h"
+#include <QObject>
+
+class Workshop : public QObject
+{
+    Q_OBJECT
+    Q_PROPERTY(int revision READ revision NOTIFY changed)
+
+public:
+    explicit Workshop(Database &database) : db(database) {}
+    int revision() const { return generation; }
+    Q_INVOKABLE QVariantList clients();
+    Q_INVOKABLE bool addClient(const QString &name, const QString &phone);
+
+signals:
+    void changed();
+    void failed(const QString &message);
+
+private:
+    Database &db;
+    int generation = 0;
+    QVariantList list(const QString &sql, const QVariantList &values = {});
+    bool change(const std::function<void()> &operation);
+};

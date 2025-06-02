@@ -1,4 +1,5 @@
 #include "Schema.h"
+#include "Workshop.h"
 
 #include <QTemporaryDir>
 #include <QtTest>
@@ -8,6 +9,16 @@ class WorkshopTest : public QObject
     Q_OBJECT
 
 private slots:
+    void clientsPersist()
+    {
+        Database db(":memory:");
+        prepareWorkshop(db);
+        Workshop shop(db);
+        QVERIFY(shop.addClient("  Ana  ", "123"));
+        QCOMPARE(shop.clients().front().toMap().value("name").toString(), "Ana");
+        QVERIFY(!shop.addClient(" ", ""));
+    }
+
     void migrationIsAtomic()
     {
         QTemporaryDir dir;
