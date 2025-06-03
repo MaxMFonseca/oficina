@@ -21,6 +21,9 @@ public:
 
     Q_INVOKABLE bool editVehicle(int id, const QString &plate, const QString &model);
 
+    Q_INVOKABLE QVariantList employees();
+    Q_INVOKABLE bool saveEmployee(int id, const QString &name, const QString &phone);
+
 signals:
     void changed();
     void failed(const QString &message);
