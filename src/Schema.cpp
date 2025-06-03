@@ -35,5 +35,8 @@ void prepareWorkshop(Database &db)
         {
             R"(CREATE TABLE distributors(id INTEGER PRIMARY KEY, name TEXT NOT NULL CHECK(length(trim(name))>0), phone TEXT))"
         },
+        {
+            R"(CREATE TABLE products(id INTEGER PRIMARY KEY, code TEXT COLLATE NOCASE NOT NULL UNIQUE CHECK(length(trim(code))>0), name TEXT NOT NULL CHECK(length(trim(name))>0), cents INTEGER NOT NULL CHECK(cents BETWEEN 0 AND 99999999)))"
+        },
     });
 }

@@ -29,6 +29,9 @@ public:
     Q_INVOKABLE QVariantList distributors();
     Q_INVOKABLE bool saveDistributor(int id, const QString &name, const QString &phone);
 
+    Q_INVOKABLE QVariantList products();
+    Q_INVOKABLE bool addProduct(const QString &code, const QString &name, int cents);
+
 signals:
     void changed();
     void failed(const QString &message);

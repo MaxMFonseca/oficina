@@ -9,6 +9,16 @@ class WorkshopTest : public QObject
     Q_OBJECT
 
 private slots:
+    void productCodesAreUnique()
+    {
+        Database db(":memory:");
+        prepareWorkshop(db);
+        Workshop shop(db);
+        QVERIFY(shop.addProduct("F01", "Filtro", 1799));
+        QVERIFY(!shop.addProduct("f01", "Filtro extra", 1700));
+        QCOMPARE(shop.products().front().toMap().value("cents").toInt(), 1799);
+    }
+
     void employeeCanBeReactivated()
     {
         Database db(":memory:");
