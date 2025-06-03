@@ -9,6 +9,18 @@ class WorkshopTest : public QObject
     Q_OBJECT
 
 private slots:
+    void employeeCanBeReactivated()
+    {
+        Database db(":memory:");
+        prepareWorkshop(db);
+        Workshop shop(db);
+        QVERIFY(shop.saveEmployee(0, "Luís", ""));
+        QVERIFY(shop.setEmployeeActive(1, false));
+        QCOMPARE(shop.employees().front().toMap().value("active").toInt(), 0);
+        QVERIFY(shop.setEmployeeActive(1, true));
+        QCOMPARE(shop.employees().size(), 1);
+    }
+
     void multipleVehicles()
     {
         Database db(":memory:");

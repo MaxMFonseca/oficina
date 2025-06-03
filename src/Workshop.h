@@ -24,6 +24,8 @@ public:
     Q_INVOKABLE QVariantList employees();
     Q_INVOKABLE bool saveEmployee(int id, const QString &name, const QString &phone);
 
+    Q_INVOKABLE bool setEmployeeActive(int id, bool active);
+
 signals:
     void changed();
     void failed(const QString &message);
