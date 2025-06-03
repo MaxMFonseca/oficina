@@ -26,6 +26,9 @@ public:
 
     Q_INVOKABLE bool setEmployeeActive(int id, bool active);
 
+    Q_INVOKABLE QVariantList distributors();
+    Q_INVOKABLE bool saveDistributor(int id, const QString &name, const QString &phone);
+
 signals:
     void changed();
     void failed(const QString &message);

@@ -32,5 +32,8 @@ void prepareWorkshop(Database &db)
         {
             R"(ALTER TABLE employees ADD COLUMN active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1)))"
         },
+        {
+            R"(CREATE TABLE distributors(id INTEGER PRIMARY KEY, name TEXT NOT NULL CHECK(length(trim(name))>0), phone TEXT))"
+        },
     });
 }

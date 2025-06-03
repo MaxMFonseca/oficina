@@ -78,5 +78,5 @@ ApplicationWindow {
         standardButtons: Dialog.Ok
     }
     property int page: 0
-    property var pages: [["Clientes","Clients.qml"], ["Funcionários","Employees.qml"]]
+    property var pages: [["Clientes","Clients.qml"], ["Funcionários","Employees.qml"], ["Distribuidores","Distributors.qml"]]
 }
