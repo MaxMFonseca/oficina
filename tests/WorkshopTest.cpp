@@ -14,8 +14,8 @@ private slots:
         Database db(":memory:");
         prepareWorkshop(db);
         Workshop shop(db);
-        QVERIFY(shop.addProduct("F01", "Filtro", 1799));
-        QVERIFY(!shop.addProduct("f01", "Filtro extra", 1700));
+        QVERIFY(shop.saveProduct(0, "F01", "Filtro", 1799, 0));
+        QVERIFY(!shop.saveProduct(0, "f01", "Filtro extra", 1700, 0));
         QCOMPARE(shop.products().front().toMap().value("cents").toInt(), 1799);
     }
 

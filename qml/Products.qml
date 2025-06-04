@@ -12,15 +12,22 @@ RecordPage {
         code.text = record?.code ?? ""
         productName.text = record?.name ?? ""
         price.setAmount(record?.cents)
+        distributor.recordId = record?.distributor_id ?? 0
     }
     Entry { id: code; caption: "Código" }
     Entry { id: productName; caption: "Descrição" }
     PriceField { id: price }
+    Picker {
+        id: distributor
+        caption: "Distribuidor"
+        prompt: "Sem distribuidor"
+        options: { workshop.revision; return workshop.distributors() }
+    }
     Button {
-        text: "Cadastrar produto"
-        enabled: !page.selected && code.text.trim().length > 0 && productName.text.trim().length > 0 && price.cents >= 0
+        text: page.selected ? "Salvar alterações" : "Cadastrar produto"
+        enabled: code.text.trim().length > 0 && productName.text.trim().length > 0 && price.cents >= 0
         onClicked: {
-            if (workshop.addProduct(code.text, productName.text, price.cents))
+            if (workshop.saveProduct(page.selected?.id ?? 0, code.text, productName.text, price.cents, distributor.recordId))
                 page.choose(null)
         }
     }
