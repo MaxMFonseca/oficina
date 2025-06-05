@@ -77,6 +77,6 @@ ApplicationWindow {
         contentItem: Label { text: failure.text; wrapMode: Text.Wrap }
         standardButtons: Dialog.Ok
     }
-    property int page: 0
-    property var pages: [["Clientes","Clients.qml"], ["Funcionários","Employees.qml"], ["Distribuidores","Distributors.qml"], ["Produtos","Products.qml"]]
+    property int page: 4
+    property var pages: [["Clientes","Clients.qml"], ["Funcionários","Employees.qml"], ["Distribuidores","Distributors.qml"], ["Produtos","Products.qml"], ["Ordens de serviço","Orders.qml"]]
 }

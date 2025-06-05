@@ -9,6 +9,23 @@ class WorkshopTest : public QObject
     Q_OBJECT
 
 private slots:
+    void orderRequiresMatchingVehicleAndActiveEmployee()
+    {
+        Database db(":memory:");
+        prepareWorkshop(db);
+        Workshop shop(db);
+        QVERIFY(shop.addClient("Ana", ""));
+        QVERIFY(shop.addClient("Beto", ""));
+        QVERIFY(shop.addVehicle(1, "ABC1234", "Uno"));
+        QVERIFY(shop.saveEmployee(0, "Rui", ""));
+        QVERIFY(!shop.openOrder(2, 1, 1, ""));
+        QVERIFY(!shop.openOrder(1, 1, 0, ""));
+        QVERIFY(shop.openOrder(1, 1, 1, "Inspeção"));
+        QVERIFY(shop.setEmployeeActive(1, false));
+        QVERIFY(!shop.openOrder(1, 1, 1, ""));
+        QCOMPARE(shop.orders().front().toMap().value("employee_name").toString(), "Rui");
+    }
+
     void stockCannotBecomeNegative()
     {
         Database db(":memory:");

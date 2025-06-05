@@ -35,6 +35,9 @@ public:
     Q_INVOKABLE QVariantList movements(int productId);
     Q_INVOKABLE bool adjustStock(int productId, int quantity, const QString &reason);
 
+    Q_INVOKABLE QVariantList orders();
+    Q_INVOKABLE bool openOrder(int clientId, int vehicleId, int employeeId, const QString &notes);
+
 signals:
     void changed();
     void failed(const QString &message);

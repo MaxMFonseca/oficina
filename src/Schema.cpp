@@ -46,5 +46,13 @@ void prepareWorkshop(Database &db)
             R"(CREATE INDEX stock_product ON stock_moves(product_id))",
             R"(CREATE VIEW product_stock AS SELECT p.*, COALESCE(SUM(s.quantity),0) AS stock FROM products p LEFT JOIN stock_moves s ON p.id=s.product_id GROUP BY p.id)"
         },
+        {
+            R"(CREATE TABLE orders(
+                id INTEGER PRIMARY KEY, vehicle_id INTEGER NOT NULL REFERENCES vehicles(id),
+                employee_id INTEGER NOT NULL REFERENCES employees(id), client_name TEXT NOT NULL,
+                client_phone TEXT, plate TEXT NOT NULL, model TEXT NOT NULL, employee_name TEXT NOT NULL,
+                notes TEXT, opened TEXT NOT NULL DEFAULT (datetime('now','localtime')), closed TEXT
+            ))"
+        },
     });
 }
