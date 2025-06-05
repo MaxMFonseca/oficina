@@ -17,3 +17,39 @@ bool Workshop::openOrder(int clientId, int vehicleId, int employeeId, const QStr
             throw std::runtime_error("Selecione um veículo do cliente e um funcionário ativo.");
     });
 }
+
+void Workshop::requireOpen(int orderId)
+{
+    if (db.rows("SELECT id FROM orders WHERE id=? AND closed IS NULL", {orderId}).isEmpty())
+        throw std::runtime_error("A ordem de serviço precisa estar aberta.");
+}
+
+QVariantList Workshop::orderItems(int orderId)
+{
+    return list("SELECT *,quantity*cents AS subtotal FROM order_items WHERE order_id=? ORDER BY id", {orderId});
+}
+
+bool Workshop::updateNotes(int orderId, const QString &notes)
+{
+    return change([&] {
+        requireOpen(orderId);
+        db.execute("UPDATE orders SET notes=? WHERE id=?", {notes.trimmed(), orderId});
+    });
+}
+
+bool Workshop::addService(int orderId, const QString &description, int quantity, int cents)
+{
+    return change([&] {
+        requireOpen(orderId);
+        db.execute("INSERT INTO order_items(order_id,description,quantity,cents) VALUES (?,?,?,?)",
+                   {orderId, description.trimmed(), quantity, cents});
+    });
+}
+
+bool Workshop::removeItem(int orderId, int itemId)
+{
+    return change([&] {
+        requireOpen(orderId);
+        db.execute("DELETE FROM order_items WHERE order_id=? AND id=?", {orderId, itemId});
+    });
+}

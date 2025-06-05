@@ -14,6 +14,7 @@ RecordPage {
         vehicle.recordId = 0
         employee.recordId = 0
         notes.text = ""
+        orderNotes.text = record?.notes ?? ""
     }
     ColumnLayout {
         visible: !page.current
@@ -55,10 +56,15 @@ RecordPage {
         Label { text: (page.current?.plate ?? "") + "  ·  " + (page.current?.model ?? "") }
         Label { text: "Responsável: " + (page.current?.employee_name ?? "") }
         Label { text: "Abertura: " + (page.current?.opened ?? "") }
-        Label {
-            Layout.fillWidth: true
-            wrapMode: Text.Wrap
-            text: page.current?.notes ?? ""
+        Entry { id: orderNotes; caption: "Descrição da solicitação"; enabled: !page.current?.closed }
+        Button {
+            visible: !page.current?.closed && orderNotes.text !== (page.current?.notes ?? "")
+            text: "Salvar descrição"
+            onClicked: workshop.updateNotes(page.current.id, orderNotes.text)
+        }
+        OrderItems {
+            orderId: page.current?.id ?? 0
+            editable: !!page.current && !page.current.closed
         }
     }
 }

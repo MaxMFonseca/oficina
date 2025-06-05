@@ -38,11 +38,17 @@ public:
     Q_INVOKABLE QVariantList orders();
     Q_INVOKABLE bool openOrder(int clientId, int vehicleId, int employeeId, const QString &notes);
 
+    Q_INVOKABLE QVariantList orderItems(int orderId);
+    Q_INVOKABLE bool updateNotes(int orderId, const QString &notes);
+    Q_INVOKABLE bool addService(int orderId, const QString &description, int quantity, int cents);
+    Q_INVOKABLE bool removeItem(int orderId, int itemId);
+
 signals:
     void changed();
     void failed(const QString &message);
 
 private:
+    void requireOpen(int orderId);
     void moveStock(int productId, int quantity, const QString &reason);
     Database &db;
     int generation = 0;

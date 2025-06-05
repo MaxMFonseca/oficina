@@ -54,5 +54,14 @@ void prepareWorkshop(Database &db)
                 notes TEXT, opened TEXT NOT NULL DEFAULT (datetime('now','localtime')), closed TEXT
             ))"
         },
+        {
+            R"(CREATE TABLE order_items(
+                id INTEGER PRIMARY KEY, order_id INTEGER NOT NULL REFERENCES orders(id),
+                description TEXT NOT NULL CHECK(length(trim(description))>0),
+                quantity INTEGER NOT NULL CHECK(quantity BETWEEN 1 AND 9999),
+                cents INTEGER NOT NULL CHECK(cents BETWEEN 0 AND 99999999)
+            ))",
+            R"(CREATE INDEX order_item_order ON order_items(order_id))"
+        },
     });
 }
