@@ -53,3 +53,16 @@ bool Workshop::removeItem(int orderId, int itemId)
         db.execute("DELETE FROM order_items WHERE order_id=? AND id=?", {orderId, itemId});
     });
 }
+
+bool Workshop::addOrderProduct(int orderId, int productId, int quantity)
+{
+    return change([&] {
+        requireOpen(orderId);
+        auto query = db.execute(
+            "INSERT INTO order_items(order_id,product_id,description,quantity,cents) "
+            "SELECT ?,id,code || ' · ' || name,?,cents FROM products WHERE id=?",
+            {orderId, quantity, productId});
+        if (!query.numRowsAffected())
+            throw std::runtime_error("Produto não encontrado.");
+    });
+}

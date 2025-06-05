@@ -63,5 +63,8 @@ void prepareWorkshop(Database &db)
             ))",
             R"(CREATE INDEX order_item_order ON order_items(order_id))"
         },
+        {
+            R"(ALTER TABLE order_items ADD COLUMN product_id INTEGER REFERENCES products(id))"
+        },
     });
 }

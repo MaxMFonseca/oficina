@@ -43,6 +43,8 @@ public:
     Q_INVOKABLE bool addService(int orderId, const QString &description, int quantity, int cents);
     Q_INVOKABLE bool removeItem(int orderId, int itemId);
 
+    Q_INVOKABLE bool addOrderProduct(int orderId, int productId, int quantity);
+
 signals:
     void changed();
     void failed(const QString &message);

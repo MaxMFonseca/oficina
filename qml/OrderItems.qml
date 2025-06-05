@@ -18,7 +18,7 @@ ColumnLayout {
             Label {
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
-                text: modelData.description + "\n" + modelData.quantity + " × " + panel.money(modelData.cents)
+                text: (modelData.product_id ? "Produto · " : "Serviço · ") + modelData.description + "\n" + modelData.quantity + " × " + panel.money(modelData.cents)
             }
             Label { text: panel.money(modelData.subtotal) }
             ToolButton {
@@ -54,7 +54,13 @@ ColumnLayout {
             }
         }
     }
+    ProductLine {
+        id: productLine
+        visible: panel.editable
+        submit: (id, quantity) => workshop.addOrderProduct(panel.orderId, id, quantity)
+    }
     onOrderIdChanged: {
+        productLine.clear()
         description.text = ""
         price.text = ""
         quantity.value = 1

@@ -9,6 +9,24 @@ class WorkshopTest : public QObject
     Q_OBJECT
 
 private slots:
+    void orderKeepsQuotedPrices()
+    {
+        Database db(":memory:");
+        prepareWorkshop(db);
+        Workshop shop(db);
+        QVERIFY(shop.addClient("Ana", ""));
+        QVERIFY(shop.addVehicle(1, "ABC1234", "Uno"));
+        QVERIFY(shop.saveEmployee(0, "Rui", ""));
+        QVERIFY(shop.openOrder(1, 1, 1, ""));
+        QVERIFY(shop.saveProduct(0, "A", "Filtro", 2500, 0));
+        QVERIFY(shop.addOrderProduct(1, 1, 2));
+        QVERIFY(shop.addService(1, "Instalação", 1, 500));
+        QVERIFY(shop.saveProduct(1, "A", "Filtro novo", 4200, 0));
+        const auto items = shop.orderItems(1);
+        QCOMPARE(items.first().toMap().value("subtotal").toInt(), 5000);
+        QCOMPARE(items.last().toMap().value("subtotal").toInt(), 500);
+    }
+
     void orderRequiresMatchingVehicleAndActiveEmployee()
     {
         Database db(":memory:");
