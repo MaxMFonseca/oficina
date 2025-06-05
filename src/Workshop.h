@@ -45,6 +45,8 @@ public:
 
     Q_INVOKABLE bool addOrderProduct(int orderId, int productId, int quantity);
 
+    Q_INVOKABLE bool closeOrder(int orderId, const QString &notes = {});
+
 signals:
     void changed();
     void failed(const QString &message);

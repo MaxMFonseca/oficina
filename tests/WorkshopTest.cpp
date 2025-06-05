@@ -9,6 +9,30 @@ class WorkshopTest : public QObject
     Q_OBJECT
 
 private slots:
+    void closingOrderIsAtomic()
+    {
+        Database db(":memory:");
+        prepareWorkshop(db);
+        Workshop shop(db);
+        QVERIFY(shop.addClient("Ana", ""));
+        QVERIFY(shop.addVehicle(1, "ABC1234", "Uno"));
+        QVERIFY(shop.saveEmployee(0, "Rui", ""));
+        QVERIFY(shop.openOrder(1, 1, 1, ""));
+        QVERIFY(!shop.closeOrder(1));
+        QVERIFY(shop.saveProduct(0, "A", "Filtro", 2500, 0));
+        QVERIFY(shop.adjustStock(1, 2, "Entrada"));
+        QVERIFY(shop.addOrderProduct(1, 1, 2));
+        QVERIFY(shop.addOrderProduct(1, 1, 1));
+        QVERIFY(!shop.closeOrder(1));
+        QCOMPARE(shop.movements(1).size(), 1);
+        QVERIFY(shop.adjustStock(1, 1, "Reposição"));
+        QVERIFY(shop.closeOrder(1));
+        QVERIFY(!shop.closeOrder(1));
+        QVERIFY(!shop.removeItem(1, 1));
+        QVERIFY(!shop.addService(1, "Extra", 1, 100));
+        QCOMPARE(shop.products().front().toMap().value("stock").toInt(), 0);
+    }
+
     void orderKeepsQuotedPrices()
     {
         Database db(":memory:");
