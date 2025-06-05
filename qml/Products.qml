@@ -31,4 +31,8 @@ RecordPage {
                 page.choose(null)
         }
     }
+    Stock {
+        visible: !!page.selected
+        productId: page.selected?.id ?? 0
+    }
 }

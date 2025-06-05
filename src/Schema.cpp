@@ -41,5 +41,10 @@ void prepareWorkshop(Database &db)
         {
             R"(ALTER TABLE products ADD COLUMN distributor_id INTEGER REFERENCES distributors(id))"
         },
+        {
+            R"(CREATE TABLE stock_moves(id INTEGER PRIMARY KEY, product_id INTEGER NOT NULL REFERENCES products(id), quantity INTEGER NOT NULL CHECK(quantity<>0), reason TEXT NOT NULL CHECK(length(trim(reason))>0), created TEXT NOT NULL DEFAULT (datetime('now','localtime'))))",
+            R"(CREATE INDEX stock_product ON stock_moves(product_id))",
+            R"(CREATE VIEW product_stock AS SELECT p.*, COALESCE(SUM(s.quantity),0) AS stock FROM products p LEFT JOIN stock_moves s ON p.id=s.product_id GROUP BY p.id)"
+        },
     });
 }

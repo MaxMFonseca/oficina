@@ -9,6 +9,18 @@ class WorkshopTest : public QObject
     Q_OBJECT
 
 private slots:
+    void stockCannotBecomeNegative()
+    {
+        Database db(":memory:");
+        prepareWorkshop(db);
+        Workshop shop(db);
+        QVERIFY(shop.saveProduct(0, "A", "Arruela", 25, 0));
+        QVERIFY(shop.adjustStock(1, 4, "Entrada"));
+        QVERIFY(!shop.adjustStock(1, -5, "Ajuste"));
+        QCOMPARE(shop.movements(1).size(), 1);
+        QCOMPARE(shop.products().front().toMap().value("stock").toInt(), 4);
+    }
+
     void productCodesAreUnique()
     {
         Database db(":memory:");

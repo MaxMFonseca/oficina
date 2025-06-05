@@ -32,11 +32,15 @@ public:
     Q_INVOKABLE QVariantList products();
     Q_INVOKABLE bool saveProduct(int id, const QString &code, const QString &name, int cents, int distributorId);
 
+    Q_INVOKABLE QVariantList movements(int productId);
+    Q_INVOKABLE bool adjustStock(int productId, int quantity, const QString &reason);
+
 signals:
     void changed();
     void failed(const QString &message);
 
 private:
+    void moveStock(int productId, int quantity, const QString &reason);
     Database &db;
     int generation = 0;
     QVariantList list(const QString &sql, const QVariantList &values = {});

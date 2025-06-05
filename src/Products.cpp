@@ -2,7 +2,7 @@
 
 QVariantList Workshop::products()
 {
-    return list("SELECT * FROM products ORDER BY name COLLATE NOCASE, id");
+    return list("SELECT * FROM product_stock ORDER BY name COLLATE NOCASE, id");
 }
 
 bool Workshop::saveProduct(int id, const QString &code, const QString &name, int cents, int distributorId)
