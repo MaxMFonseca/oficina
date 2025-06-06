@@ -9,6 +9,21 @@ class WorkshopTest : public QObject
     Q_OBJECT
 
 private slots:
+    void saleUsesSharedStock()
+    {
+        Database db(":memory:");
+        prepareWorkshop(db);
+        Workshop shop(db);
+        QVERIFY(shop.saveProduct(0, "P", "Pneu", 29999, 0));
+        QVERIFY(shop.adjustStock(1, 2, "Entrada"));
+        QVariantMap item{{"product_id", 1}, {"quantity", 2}, {"cents", 29999}};
+        QVERIFY(!shop.sell(0, {item, item}));
+        QVERIFY(db.rows("SELECT * FROM sales").isEmpty());
+        QCOMPARE(shop.movements(1).size(), 1);
+        QVERIFY(shop.sell(0, {item}));
+        QCOMPARE(shop.products().front().toMap().value("stock").toInt(), 0);
+    }
+
     void closingOrderIsAtomic()
     {
         Database db(":memory:");

@@ -47,6 +47,8 @@ public:
 
     Q_INVOKABLE bool closeOrder(int orderId, const QString &notes = {});
 
+    Q_INVOKABLE bool sell(int clientId, const QVariantList &cart);
+
 signals:
     void changed();
     void failed(const QString &message);

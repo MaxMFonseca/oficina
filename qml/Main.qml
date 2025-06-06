@@ -53,11 +53,18 @@ ApplicationWindow {
                 Item { Layout.fillHeight: true }
             }
         }
-        Loader {
+        StackLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.margins: 26
-            source: window.pages.length ? window.pages[window.page][1] : ""
+            currentIndex: window.page
+            Repeater {
+                model: window.pages
+                delegate: Loader {
+                    required property var modelData
+                    source: modelData[1]
+                }
+            }
         }
     }
     Connections {
@@ -78,5 +85,5 @@ ApplicationWindow {
         standardButtons: Dialog.Ok
     }
     property int page: 4
-    property var pages: [["Clientes","Clients.qml"], ["Funcionários","Employees.qml"], ["Distribuidores","Distributors.qml"], ["Produtos","Products.qml"], ["Ordens de serviço","Orders.qml"]]
+    property var pages: [["Clientes","Clients.qml"], ["Funcionários","Employees.qml"], ["Distribuidores","Distributors.qml"], ["Produtos","Products.qml"], ["Ordens de serviço","Orders.qml"], ["Vendas de balcão","Sales.qml"]]
 }
