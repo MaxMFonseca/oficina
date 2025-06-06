@@ -7,8 +7,20 @@ RecordPage {
     title: "Ordens de serviço"
     singular: "OS"
     secondary: "plate"
-    records: { workshop.revision; return workshop.orders() }
-    readonly property var current: selected ? records.find(row => row.id === selected.id) : null
+    property int statusFilter: 0
+    readonly property var allOrders: { workshop.revision; return workshop.orders() }
+    records: allOrders.filter(row => statusFilter === 0 || (statusFilter === 2) === !!row.closed)
+    readonly property var current: selected ? allOrders.find(row => row.id === selected.id) : null
+    onRecordsChanged: {
+        if (selected && !records.some(row => row.id === selected.id))
+            choose(null)
+    }
+    listFilter: ComboBox {
+        currentIndex: page.statusFilter
+        model: ["Todas as situações", "Em aberto", "Finalizadas"]
+        Accessible.name: "Filtrar por situação"
+        onActivated: index => page.statusFilter = index
+    }
     onEditRecord: record => {
         customer.recordId = 0
         vehicle.recordId = 0
@@ -40,8 +52,11 @@ RecordPage {
             text: "Abrir ordem de serviço"
             enabled: customer.recordId > 0 && vehicle.recordId > 0 && employee.recordId > 0
             onClicked: {
-                if (workshop.openOrder(customer.recordId, vehicle.recordId, employee.recordId, notes.text))
-                    page.choose(page.records[0])
+                if (workshop.openOrder(customer.recordId, vehicle.recordId, employee.recordId, notes.text)) {
+                    if (page.statusFilter === 2)
+                        page.statusFilter = 0
+                    page.choose(page.allOrders[0])
+                }
             }
         }
     }
@@ -55,6 +70,11 @@ RecordPage {
         }
         Label { text: (page.current?.plate ?? "") + "  ·  " + (page.current?.model ?? "") }
         Label { text: "Responsável: " + (page.current?.employee_name ?? "") }
+        Label {
+            text: page.current?.closed ? "Finalizada em " + page.current.closed : "Em aberto"
+            color: "#216855"
+            font.bold: true
+        }
         Label { text: "Abertura: " + (page.current?.opened ?? "") }
         Entry { id: orderNotes; caption: "Descrição da solicitação"; enabled: !page.current?.closed }
         Button {

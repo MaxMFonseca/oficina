@@ -13,6 +13,7 @@ ColumnLayout {
         selected = record
         editRecord(record)
     }
+    property Component listFilter
     property string secondary: ""
     default property alias fields: editor.data
     spacing: 16
@@ -37,6 +38,11 @@ ColumnLayout {
                     Layout.fillWidth: true
                     placeholderText: "Pesquisar"
                     Accessible.name: "Pesquisar registros"
+                }
+                Loader {
+                    Layout.fillWidth: true
+                    visible: !!root.listFilter
+                    sourceComponent: root.listFilter
                 }
                 ListView {
                     Layout.fillHeight: true
