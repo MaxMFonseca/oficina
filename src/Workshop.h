@@ -49,6 +49,9 @@ public:
 
     Q_INVOKABLE bool sell(int clientId, const QVariantList &cart);
 
+    Q_INVOKABLE QVariantList sales();
+    Q_INVOKABLE QVariantList saleItems(int saleId);
+
 signals:
     void changed();
     void failed(const QString &message);

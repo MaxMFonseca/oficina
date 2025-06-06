@@ -62,6 +62,7 @@ ColumnLayout {
                     }
                 }
             }
+            SaleHistory { }
             Label { id: receipt; color: "#216855"; visible: text.length > 0 }
         }
     }

@@ -21,6 +21,8 @@ private slots:
         QVERIFY(db.rows("SELECT * FROM sales").isEmpty());
         QCOMPARE(shop.movements(1).size(), 1);
         QVERIFY(shop.sell(0, {item}));
+        QCOMPARE(shop.sales().first().toMap().value("total").toInt(), 59998);
+        QCOMPARE(shop.saleItems(1).first().toMap().value("quantity").toInt(), 2);
         QCOMPARE(shop.products().front().toMap().value("stock").toInt(), 0);
     }
 

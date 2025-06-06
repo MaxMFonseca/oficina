@@ -22,3 +22,15 @@ bool Workshop::sell(int clientId, const QVariantList &cart)
         }
     });
 }
+
+QVariantList Workshop::sales()
+{
+    return list("SELECT s.*,printf('Venda %05d · %s',s.id,s.client_name) AS name, "
+                "SUM(i.quantity*i.cents) AS total FROM sales s JOIN sale_items i ON i.sale_id=s.id "
+                "GROUP BY s.id ORDER BY s.id DESC");
+}
+
+QVariantList Workshop::saleItems(int saleId)
+{
+    return list("SELECT *,quantity*cents AS subtotal FROM sale_items WHERE sale_id=? ORDER BY id", {saleId});
+}
