@@ -2,6 +2,7 @@
 
 #include "Database.h"
 #include <QObject>
+#include <QUrl>
 
 class Workshop : public QObject
 {
@@ -51,6 +52,8 @@ public:
 
     Q_INVOKABLE QVariantList sales();
     Q_INVOKABLE QVariantList saleItems(int saleId);
+
+    Q_INVOKABLE bool exportOrder(int orderId, const QUrl &destination);
 
 signals:
     void changed();

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Dialogs as Dialogs
 
 RecordPage {
     id: page
@@ -92,6 +93,18 @@ RecordPage {
             enabled: lines.items.length > 0
             text: "Finalizar OS"
             onClicked: confirmation.open()
+        }
+        Button {
+            text: "Exportar OS em PDF"
+            onClicked: pdf.open()
+        }
+        Dialogs.FileDialog {
+            id: pdf
+            title: "Salvar ordem de serviço"
+            fileMode: Dialogs.FileDialog.SaveFile
+            defaultSuffix: "pdf"
+            nameFilters: ["Documento PDF (*.pdf)"]
+            onAccepted: workshop.exportOrder(page.current.id, selectedFile)
         }
         Dialog {
             id: confirmation

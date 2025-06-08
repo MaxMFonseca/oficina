@@ -1,0 +1,88 @@
+#include "Workshop.h"
+
+#include <QLocale>
+#include <QPageSize>
+#include <QPdfWriter>
+#include <QSaveFile>
+#include <QTextDocument>
+
+static QString escaped(const QVariantMap &row, const QString &key)
+{
+    return row.value(key).toString().toHtmlEscaped();
+}
+
+static QString amount(qlonglong cents)
+{
+    const QLocale locale(QLocale::Portuguese, QLocale::Brazil);
+    return locale.toCurrencyString(cents / 100.0);
+}
+
+static QString orderHtml(const QVariantMap &order, const QVariantList &items)
+{
+    QString html = QStringLiteral(
+        "<h1>Ordem de serviço · %1</h1><p><b>%2</b><br>Abertura: %3</p>"
+        "<p><b>Cliente</b> · %4<br><b>Telefone</b> · %5<br><b>Veículo</b> · %6 · %7"
+        "<br><b>Responsável</b> · %8</p><p><b>Solicitação</b><br>%9</p>")
+        .arg(QString::number(order.value("id").toInt()),
+             order.value("closed").isNull() ? QStringLiteral("Em aberto") : "Finalizada em " + escaped(order, "closed"),
+             escaped(order, "opened"), escaped(order, "client_name"), escaped(order, "client_phone"),
+             escaped(order, "plate"), escaped(order, "model"), escaped(order, "employee_name"),
+             escaped(order, "notes").replace('\n', "<br>"));
+    html += "<table width='100%' cellspacing='0' cellpadding='5'><thead><tr bgcolor='#e1ebe5'>"
+            "<th align='left'>Tipo</th><th align='left'>Descrição</th><th>Qtd.</th>"
+            "<th align='right'>Unitário</th><th align='right'>Subtotal</th></tr></thead>";
+    qlonglong products = 0;
+    qlonglong services = 0;
+    for (const auto &entry : items) {
+        const auto row = entry.toMap();
+        const bool service = row.value("product_id").isNull();
+        const qlonglong cents = row.value("cents").toLongLong();
+        const int quantity = row.value("quantity").toInt();
+        const qlonglong subtotal = cents * quantity;
+        if (service)
+            services += subtotal;
+        else
+            products += subtotal;
+        html += QStringLiteral("<tr><td>%1</td><td>%2</td><td align='center'>%3</td>"
+                               "<td align='right'>%4</td><td align='right'>%5</td></tr>")
+                    .arg(service ? "Serviço" : "Produto", escaped(row, "description"), QString::number(quantity),
+                         amount(cents), amount(subtotal));
+    }
+    html += QStringLiteral("</table><p align='right'>Serviços: %1<br>Produtos: %2<br><b>Total: %3</b></p>")
+                .arg(amount(services), amount(products), amount(services + products));
+    return html;
+}
+
+bool Workshop::exportOrder(int orderId, const QUrl &destination)
+{
+    try {
+        QVariantMap order;
+        QVariantList items;
+        db.transact([&] {
+            const auto orders = db.rows("SELECT * FROM orders WHERE id=?", {orderId});
+            if (orders.isEmpty())
+                throw std::runtime_error("Ordem não encontrada.");
+            order = orders.first().toMap();
+            items = db.rows("SELECT * FROM order_items WHERE order_id=? ORDER BY id", {orderId});
+        });
+        QSaveFile file(destination.toLocalFile());
+        if (!destination.isLocalFile() || !file.open(QIODevice::WriteOnly))
+            throw std::runtime_error("Não foi possível abrir o destino do PDF.");
+        {
+            QPdfWriter writer(&file);
+            writer.setTitle(QString("Ordem de serviço %1").arg(orderId));
+            writer.setPageSize(QPageSize(QPageSize::A4));
+            writer.setPageMargins(QMarginsF(16, 16, 16, 16), QPageLayout::Millimeter);
+            QTextDocument document;
+            document.setDefaultFont(QFont("Sans Serif", 10));
+            document.setHtml(orderHtml(order, items));
+            document.print(&writer);
+        }
+        if (!file.commit())
+            throw std::runtime_error(file.errorString().toStdString());
+        return true;
+    } catch (const std::exception &error) {
+        emit failed(QString::fromUtf8(error.what()));
+        return false;
+    }
+}

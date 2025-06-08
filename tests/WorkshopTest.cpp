@@ -9,6 +9,24 @@ class WorkshopTest : public QObject
     Q_OBJECT
 
 private slots:
+    void exportOrderPdf()
+    {
+        Database db(":memory:");
+        prepareWorkshop(db);
+        Workshop shop(db);
+        QVERIFY(shop.addClient("João & Filhos", "123"));
+        QVERIFY(shop.addVehicle(1, "ABC1234", "Ka"));
+        QVERIFY(shop.saveEmployee(0, "Rui", ""));
+        QVERIFY(shop.openOrder(1, 1, 1, "Revisão"));
+        QTemporaryDir output;
+        const QString path = output.filePath("ordem.pdf");
+        QVERIFY(shop.exportOrder(1, QUrl::fromLocalFile(path)));
+        QFile pdf(path);
+        QVERIFY(pdf.open(QIODevice::ReadOnly));
+        QCOMPARE(pdf.read(5), QByteArray("%PDF-"));
+        QVERIFY(!shop.exportOrder(1, QUrl::fromLocalFile(output.filePath("inexistente/os.pdf"))));
+    }
+
     void saleUsesSharedStock()
     {
         Database db(":memory:");
@@ -160,5 +178,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(WorkshopTest)
+QTEST_MAIN(WorkshopTest)
 #include "WorkshopTest.moc"
