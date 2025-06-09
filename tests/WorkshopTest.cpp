@@ -1,6 +1,8 @@
 #include "Schema.h"
 #include "Workshop.h"
 
+#include <QProcess>
+#include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -9,6 +11,39 @@ class WorkshopTest : public QObject
     Q_OBJECT
 
 private slots:
+    void longOrderPdfIsPaginated()
+    {
+        const QString extractor = QStandardPaths::findExecutable("pdftotext");
+        if (extractor.isEmpty())
+            QSKIP("pdftotext indisponível");
+        Database db(":memory:");
+        prepareWorkshop(db);
+        Workshop shop(db);
+        QVERIFY(shop.addClient("João & Filhos", "123"));
+        QVERIFY(shop.addVehicle(1, "ABC1234", "Ka"));
+        QVERIFY(shop.saveEmployee(0, "Luís", ""));
+        QVERIFY(shop.openOrder(1, 1, 1, "Inspeção <inicial>"));
+        for (int i = 1; i <= 120; ++i)
+            QVERIFY(shop.addService(1, QString("Revisão %1").arg(i), 2, 100));
+        QVERIFY(shop.saveProduct(0, "F01", "Filtro", 799, 0));
+        QVERIFY(shop.addOrderProduct(1, 1, 3));
+        QTemporaryDir output;
+        const QString path = output.filePath("ordem.pdf");
+        QVERIFY(shop.exportOrder(1, QUrl::fromLocalFile(path)));
+        QProcess reader;
+        reader.start(extractor, {"-layout", path, "-"});
+        QVERIFY(reader.waitForFinished());
+        QCOMPARE(reader.exitCode(), 0);
+        const QString content = QString::fromUtf8(reader.readAllStandardOutput()).replace(QChar(0xa0), ' ');
+        QVERIFY(content.count('\f') > 1);
+        QVERIFY(content.contains("João & Filhos"));
+        QVERIFY(content.contains("Inspeção <inicial>"));
+        QVERIFY(content.contains("Revisão 120"));
+        QVERIFY(content.contains("F01 · Filtro"));
+        QVERIFY(content.contains("263,97"));
+        QVERIFY(content.count("Subtotal") > 1);
+    }
+
     void exportOrderPdf()
     {
         Database db(":memory:");
