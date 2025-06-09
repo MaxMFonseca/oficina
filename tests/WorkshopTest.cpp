@@ -24,8 +24,7 @@ private slots:
             QVERIFY(shop.addVehicle(1, "AAA1234", "Uno"));
             QVERIFY(shop.addVehicle(1, "BBB1234", "Ka"));
             QVERIFY(shop.saveEmployee(0, "Rui", ""));
-            QVERIFY(shop.saveDistributor(0, "Autopeças", ""));
-            QVERIFY(shop.saveProduct(0, "F01", "Filtro", 1150, 1));
+            QVERIFY(shop.saveProduct(0, "F01", "Filtro", 1150));
             QVERIFY(shop.adjustStock(1, 5, "Entrada"));
             QVERIFY(shop.openOrder(1, 2, 1, "Revisão"));
             QVERIFY(shop.addOrderProduct(1, 1, 2));
@@ -33,7 +32,7 @@ private slots:
             QVariantMap item{{"product_id", 1}, {"quantity", 1}, {"cents", 1150}};
             QVERIFY(shop.sell(1, {item}));
             QVERIFY(shop.editClient(1, "Ana Silva", "456"));
-            QVERIFY(shop.saveProduct(1, "F01", "Filtro", 1200, 1));
+            QVERIFY(shop.saveProduct(1, "F01", "Filtro", 1200));
         }
         Database db(path);
         prepareWorkshop(db);
@@ -63,7 +62,7 @@ private slots:
         QVERIFY(shop.openOrder(1, 1, 1, "Inspeção <inicial>"));
         for (int i = 1; i <= 120; ++i)
             QVERIFY(shop.addService(1, QString("Revisão %1").arg(i), 2, 100));
-        QVERIFY(shop.saveProduct(0, "F01", "Filtro\nTipo A", 799, 0));
+        QVERIFY(shop.saveProduct(0, "F01", "Filtro\nTipo A", 799));
         QVERIFY(shop.addOrderProduct(1, 1, 3));
         QTemporaryDir output;
         const QString path = output.filePath("ordem.pdf");
@@ -105,7 +104,7 @@ private slots:
         Database db(":memory:");
         prepareWorkshop(db);
         Workshop shop(db);
-        QVERIFY(shop.saveProduct(0, "P", "Pneu", 29999, 0));
+        QVERIFY(shop.saveProduct(0, "P", "Pneu", 29999));
         QVERIFY(shop.adjustStock(1, 2, "Entrada"));
         QVariantMap item{{"product_id", 1}, {"quantity", 2}, {"cents", 29999}};
         QVERIFY(!shop.sell(0, {item, item}));
@@ -127,7 +126,7 @@ private slots:
         QVERIFY(shop.saveEmployee(0, "Rui", ""));
         QVERIFY(shop.openOrder(1, 1, 1, ""));
         QVERIFY(!shop.closeOrder(1));
-        QVERIFY(shop.saveProduct(0, "A", "Filtro", 2500, 0));
+        QVERIFY(shop.saveProduct(0, "A", "Filtro", 2500));
         QVERIFY(shop.adjustStock(1, 2, "Entrada"));
         QVERIFY(shop.addOrderProduct(1, 1, 2));
         QVERIFY(shop.addOrderProduct(1, 1, 1));
@@ -150,10 +149,10 @@ private slots:
         QVERIFY(shop.addVehicle(1, "ABC1234", "Uno"));
         QVERIFY(shop.saveEmployee(0, "Rui", ""));
         QVERIFY(shop.openOrder(1, 1, 1, ""));
-        QVERIFY(shop.saveProduct(0, "A", "Filtro", 2500, 0));
+        QVERIFY(shop.saveProduct(0, "A", "Filtro", 2500));
         QVERIFY(shop.addOrderProduct(1, 1, 2));
         QVERIFY(shop.addService(1, "Instalação", 1, 500));
-        QVERIFY(shop.saveProduct(1, "A", "Filtro novo", 4200, 0));
+        QVERIFY(shop.saveProduct(1, "A", "Filtro novo", 4200));
         const auto items = shop.orderItems(1);
         QCOMPARE(items.first().toMap().value("subtotal").toInt(), 5000);
         QCOMPARE(items.last().toMap().value("subtotal").toInt(), 500);
@@ -181,7 +180,7 @@ private slots:
         Database db(":memory:");
         prepareWorkshop(db);
         Workshop shop(db);
-        QVERIFY(shop.saveProduct(0, "A", "Arruela", 25, 0));
+        QVERIFY(shop.saveProduct(0, "A", "Arruela", 25));
         QVERIFY(shop.adjustStock(1, 4, "Entrada"));
         QVERIFY(!shop.adjustStock(1, -5, "Ajuste"));
         QCOMPARE(shop.movements(1).size(), 1);
@@ -193,8 +192,8 @@ private slots:
         Database db(":memory:");
         prepareWorkshop(db);
         Workshop shop(db);
-        QVERIFY(shop.saveProduct(0, "F01", "Filtro", 1799, 0));
-        QVERIFY(!shop.saveProduct(0, "f01", "Filtro extra", 1700, 0));
+        QVERIFY(shop.saveProduct(0, "F01", "Filtro", 1799));
+        QVERIFY(!shop.saveProduct(0, "f01", "Filtro extra", 1700));
         QCOMPARE(shop.products().front().toMap().value("cents").toInt(), 1799);
     }
 

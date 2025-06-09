@@ -27,11 +27,8 @@ public:
 
     Q_INVOKABLE bool setEmployeeActive(int id, bool active);
 
-    Q_INVOKABLE QVariantList distributors();
-    Q_INVOKABLE bool saveDistributor(int id, const QString &name, const QString &phone);
-
     Q_INVOKABLE QVariantList products();
-    Q_INVOKABLE bool saveProduct(int id, const QString &code, const QString &name, int cents, int distributorId);
+    Q_INVOKABLE bool saveProduct(int id, const QString &code, const QString &name, int cents);
 
     Q_INVOKABLE QVariantList movements(int productId);
     Q_INVOKABLE bool adjustStock(int productId, int quantity, const QString &reason);

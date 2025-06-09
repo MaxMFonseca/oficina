@@ -97,7 +97,6 @@ ApplicationWindow {
         ["Vendas de balcão", "Sales.qml"],
         ["Clientes", "Clients.qml"],
         ["Produtos", "Products.qml"],
-        ["Funcionários", "Employees.qml"],
-        ["Distribuidores", "Distributors.qml"]
+        ["Funcionários", "Employees.qml"]
     ]
 }

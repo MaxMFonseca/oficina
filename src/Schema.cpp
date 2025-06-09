@@ -19,6 +19,9 @@ void migrate(Database &db, const QList<QStringList> &versions)
 
 void prepareWorkshop(Database &db)
 {
+    const bool keepArchivedContacts = !db.rows(
+        "SELECT 1 FROM sqlite_schema s JOIN pragma_foreign_key_list(s.name) fk "
+        "WHERE s.type='table' AND s.name<>'products' AND fk.[table]='distributors' LIMIT 1").isEmpty();
     migrate(db, {
         {
             R"(CREATE TABLE clients(id INTEGER PRIMARY KEY, name TEXT NOT NULL CHECK(length(trim(name)) > 0), phone TEXT))"
@@ -73,6 +76,14 @@ void prepareWorkshop(Database &db)
                 product_id INTEGER NOT NULL REFERENCES products(id), description TEXT NOT NULL,
                 quantity INTEGER NOT NULL CHECK(quantity BETWEEN 1 AND 9999), cents INTEGER NOT NULL CHECK(cents>=0)))",
             R"(CREATE INDEX sale_item_sale ON sale_items(sale_id))"
+        },
+        {},
+        {
+            R"(ALTER TABLE products DROP COLUMN distributor_id)"
+        },
+        {
+            keepArchivedContacts ? "ALTER TABLE distributors RENAME TO archived_distributors"
+                                 : "DROP TABLE distributors"
         },
     });
 }
