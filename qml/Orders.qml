@@ -49,7 +49,7 @@ RecordPage {
             caption: "Funcionário responsável"
             options: { workshop.revision; return workshop.employees().filter(person => person.active) }
         }
-        Entry { id: notes; caption: "Descrição da solicitação" }
+        DescriptionField { id: notes; caption: "Descrição da solicitação" }
         Button {
             text: "Abrir ordem de serviço"
             enabled: customer.recordId > 0 && vehicle.recordId > 0 && employee.recordId > 0
@@ -78,7 +78,7 @@ RecordPage {
             font.bold: true
         }
         Label { text: "Abertura: " + (page.current?.opened ?? "") }
-        Entry { id: orderNotes; caption: "Descrição da solicitação"; enabled: !page.current?.closed }
+        DescriptionField { id: orderNotes; caption: "Descrição da solicitação"; readOnly: !!page.current?.closed }
         Button {
             visible: !page.current?.closed && orderNotes.text !== (page.current?.notes ?? "")
             text: "Salvar descrição"

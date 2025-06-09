@@ -38,7 +38,7 @@ ColumnLayout {
     ColumnLayout {
         visible: panel.editable
         Layout.fillWidth: true
-        Entry { id: description; caption: "Serviço executado" }
+        DescriptionField { id: description; caption: "Serviço executado" }
         PriceField { id: price }
         Label { text: "Quantidade" }
         SpinBox { id: quantity; from: 1; to: 9999; editable: true }

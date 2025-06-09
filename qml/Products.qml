@@ -15,7 +15,7 @@ RecordPage {
         distributor.recordId = record?.distributor_id ?? 0
     }
     Entry { id: code; caption: "Código" }
-    Entry { id: productName; caption: "Descrição" }
+    DescriptionField { id: productName; caption: "Descrição" }
     PriceField { id: price }
     Picker {
         id: distributor

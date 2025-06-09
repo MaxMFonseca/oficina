@@ -8,7 +8,7 @@
 
 static QString escaped(const QVariantMap &row, const QString &key)
 {
-    return row.value(key).toString().toHtmlEscaped();
+    return row.value(key).toString().toHtmlEscaped().replace('\n', "<br>");
 }
 
 static QString amount(qlonglong cents)
@@ -27,7 +27,7 @@ static QString orderHtml(const QVariantMap &order, const QVariantList &items)
              order.value("closed").isNull() ? QStringLiteral("Em aberto") : "Finalizada em " + escaped(order, "closed"),
              escaped(order, "opened"), escaped(order, "client_name"), escaped(order, "client_phone"),
              escaped(order, "plate"), escaped(order, "model"), escaped(order, "employee_name"),
-             escaped(order, "notes").replace('\n', "<br>"));
+             escaped(order, "notes"));
     html += "<table width='100%' cellspacing='0' cellpadding='5'><thead><tr bgcolor='#e1ebe5'>"
             "<th align='left'>Tipo</th><th align='left'>Descrição</th><th>Qtd.</th>"
             "<th align='right'>Unitário</th><th align='right'>Subtotal</th></tr></thead>";

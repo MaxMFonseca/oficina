@@ -2,6 +2,7 @@
 #include "Workshop.h"
 
 #include <QProcess>
+#include <QRegularExpression>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -62,7 +63,7 @@ private slots:
         QVERIFY(shop.openOrder(1, 1, 1, "Inspeção <inicial>"));
         for (int i = 1; i <= 120; ++i)
             QVERIFY(shop.addService(1, QString("Revisão %1").arg(i), 2, 100));
-        QVERIFY(shop.saveProduct(0, "F01", "Filtro", 799, 0));
+        QVERIFY(shop.saveProduct(0, "F01", "Filtro\nTipo A", 799, 0));
         QVERIFY(shop.addOrderProduct(1, 1, 3));
         QTemporaryDir output;
         const QString path = output.filePath("ordem.pdf");
@@ -76,7 +77,7 @@ private slots:
         QVERIFY(content.contains("João & Filhos"));
         QVERIFY(content.contains("Inspeção <inicial>"));
         QVERIFY(content.contains("Revisão 120"));
-        QVERIFY(content.contains("F01 · Filtro"));
+        QVERIFY(content.contains(QRegularExpression("F01 · Filtro[^\n]*\n[^\n]*Tipo A")));
         QVERIFY(content.contains("263,97"));
         QVERIFY(content.count("Subtotal") > 1);
     }

@@ -34,6 +34,20 @@ TestCase {
     }
 
     function enter(caption, value) { control("caption", caption).text = value }
+    function enterTwoLines(caption, first, second) {
+        const field = control("caption", caption)
+        const editor = lookup(field, obj => obj.cursorPosition !== undefined)
+        window.requestActivate()
+        editor.forceActiveFocus()
+        tryCompare(editor, "activeFocus", true)
+        editor.text = first
+        editor.cursorPosition = first.length
+        keyClick(Qt.Key_Return)
+        compare(field.text, first + "\n")
+        editor.insert(editor.cursorPosition, second)
+        compare(field.text, first + "\n" + second)
+    }
+
     function pick(caption, id) {
         const field = control("caption", caption)
         const combo = lookup(field, obj => typeof obj.activated === "function" && obj.textRole === "name")
@@ -67,11 +81,11 @@ TestCase {
         click("Cadastrar")
         click("Produtos")
         enter("Código", "F01")
-        enter("Descrição", "Filtro de óleo")
+        enterTwoLines("Descrição", "Filtro de óleo", "Tipo A")
         enter("Valor unitário (R$)", "19,90")
         pick("Distribuidor", 1)
         click("Cadastrar produto")
-        click("Filtro de óleo\nF01")
+        click("Filtro de óleo\nTipo A\nF01")
         enter("Quantidade (+ entrada / − saída)", "3")
         enter("Motivo da movimentação", "Compra")
         click("Registrar movimento")
@@ -80,21 +94,23 @@ TestCase {
         pick("Cliente", 1)
         pick("Veículo do cliente", 2)
         pick("Funcionário responsável", 1)
-        enter("Descrição da solicitação", "Revisão anual")
+        enterTwoLines("Descrição da solicitação", "Revisão anual", "Verificar freios")
         click("Abrir ordem de serviço")
-        enter("Serviço executado", "Troca de óleo")
+        compare(control("caption", "Descrição da solicitação").text, "Revisão anual\nVerificar freios")
+        enterTwoLines("Serviço executado", "Troca de óleo", "Substituir filtro")
         enter("Valor unitário (R$)", "50")
         click("Incluir serviço")
         pick("Produto", 1)
         click("Incluir produto")
         compare(workshop.orderItems(1).length, 2)
-        enter("Descrição da solicitação", "Revisão completa")
+        compare(workshop.orderItems(1)[0].description, "Troca de óleo\nSubstituir filtro")
+        enterTwoLines("Descrição da solicitação", "Revisão completa", "Freios verificados")
         click("Finalizar OS")
         const confirm = findChild(control("title", "Ordens de serviço"), "closeOrderDialog")
         verify(!!confirm)
         tryCompare(confirm, "opened", true)
         confirm.accept()
-        compare(workshop.orders()[0].notes, "Revisão completa")
+        compare(workshop.orders()[0].notes, "Revisão completa\nFreios verificados")
         verify(!!workshop.orders()[0].closed)
 
         const filter = lookup(window.contentItem, obj => obj.visible && obj.textAt && obj.textAt(0) === "Todas as situações")
@@ -110,6 +126,6 @@ TestCase {
         compare(workshop.sales()[0].total, 1990)
         compare(workshop.products()[0].stock, 1)
         pick("Consultar venda registrada", 1)
-        compare(workshop.saleItems(1)[0].description, "F01 · Filtro de óleo")
+        compare(workshop.saleItems(1)[0].description, "F01 · Filtro de óleo\nTipo A")
     }
 }
