@@ -11,6 +11,43 @@ class WorkshopTest : public QObject
     Q_OBJECT
 
 private slots:
+    void workshopReopensWithOrderAndSaleHistory()
+    {
+        QTemporaryDir directory;
+        const QString path = directory.filePath("oficina.sqlite");
+        {
+            Database db(path);
+            prepareWorkshop(db);
+            Workshop shop(db);
+            QVERIFY(shop.addClient("Ana", "123"));
+            QVERIFY(shop.addVehicle(1, "AAA1234", "Uno"));
+            QVERIFY(shop.addVehicle(1, "BBB1234", "Ka"));
+            QVERIFY(shop.saveEmployee(0, "Rui", ""));
+            QVERIFY(shop.saveDistributor(0, "Autopeças", ""));
+            QVERIFY(shop.saveProduct(0, "F01", "Filtro", 1150, 1));
+            QVERIFY(shop.adjustStock(1, 5, "Entrada"));
+            QVERIFY(shop.openOrder(1, 2, 1, "Revisão"));
+            QVERIFY(shop.addOrderProduct(1, 1, 2));
+            QVERIFY(shop.closeOrder(1));
+            QVariantMap item{{"product_id", 1}, {"quantity", 1}, {"cents", 1150}};
+            QVERIFY(shop.sell(1, {item}));
+            QVERIFY(shop.editClient(1, "Ana Silva", "456"));
+            QVERIFY(shop.saveProduct(1, "F01", "Filtro", 1200, 1));
+        }
+        Database db(path);
+        prepareWorkshop(db);
+        Workshop reopened(db);
+        QCOMPARE(reopened.vehicles(1).size(), 2);
+        const auto order = reopened.orders().first().toMap();
+        QCOMPARE(order.value("client_name").toString(), "Ana");
+        QCOMPARE(order.value("plate").toString(), "BBB1234");
+        QVERIFY(!order.value("closed").isNull());
+        QCOMPARE(reopened.orderItems(1).first().toMap().value("subtotal").toInt(), 2300);
+        QCOMPARE(reopened.sales().first().toMap().value("total").toInt(), 1150);
+        QCOMPARE(reopened.movements(1).size(), 3);
+        QCOMPARE(reopened.products().first().toMap().value("stock").toInt(), 2);
+    }
+
     void longOrderPdfIsPaginated()
     {
         const QString extractor = QStandardPaths::findExecutable("pdftotext");
