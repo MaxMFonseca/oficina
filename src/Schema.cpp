@@ -85,5 +85,8 @@ void prepareWorkshop(Database &db)
             keepArchivedContacts ? "ALTER TABLE distributors RENAME TO archived_distributors"
                                  : "DROP TABLE distributors"
         },
+        {
+            R"(ALTER TABLE stock_moves ADD COLUMN total_cents INTEGER CHECK(total_cents >= 0))"
+        },
     });
 }

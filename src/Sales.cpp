@@ -18,7 +18,8 @@ bool Workshop::sell(int clientId, const QVariantList &cart)
                                    {saleId, quantity, productId, item.value("cents")});
             if (!line.numRowsAffected())
                 throw std::runtime_error("O produto ou preço mudou. Inclua o item novamente.");
-            moveStock(productId, -quantity, QString("Venda %1").arg(saleId));
+            moveStock(productId, -quantity, QString("Venda %1").arg(saleId),
+                      quantity * item.value("cents").toLongLong());
         }
     });
 }

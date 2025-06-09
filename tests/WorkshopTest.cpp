@@ -44,7 +44,10 @@ private slots:
         QVERIFY(!order.value("closed").isNull());
         QCOMPARE(reopened.orderItems(1).first().toMap().value("subtotal").toInt(), 2300);
         QCOMPARE(reopened.sales().first().toMap().value("total").toInt(), 1150);
-        QCOMPARE(reopened.movements(1).size(), 3);
+        const auto moves = reopened.movements(1);
+        QCOMPARE(moves.size(), 3);
+        QCOMPARE(moves.at(0).toMap().value("total_cents").toLongLong(), 1150LL);
+        QCOMPARE(moves.at(1).toMap().value("total_cents").toLongLong(), 2300LL);
         QCOMPARE(reopened.products().first().toMap().value("stock").toInt(), 2);
     }
 

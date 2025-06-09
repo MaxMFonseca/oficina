@@ -58,7 +58,7 @@ signals:
 
 private:
     void requireOpen(int orderId);
-    void moveStock(int productId, int quantity, const QString &reason);
+    void moveStock(int productId, int quantity, const QString &reason, const QVariant &totalCents = {});
     Database &db;
     int generation = 0;
     QVariantList list(const QString &sql, const QVariantList &values = {});

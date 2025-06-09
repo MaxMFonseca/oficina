@@ -71,14 +71,14 @@ bool Workshop::closeOrder(int orderId, const QString &notes)
 {
     return change([&] {
         requireOpen(orderId);
-        const auto items = db.rows("SELECT product_id,quantity FROM order_items WHERE order_id=?", {orderId});
+        const auto items = db.rows("SELECT product_id,quantity,quantity*cents AS total_cents FROM order_items WHERE order_id=?", {orderId});
         if (items.isEmpty())
             throw std::runtime_error("Inclua um serviço ou produto antes de finalizar.");
         for (const auto &entry : items) {
             const auto row = entry.toMap();
             if (!row.value("product_id").isNull())
                 moveStock(row.value("product_id").toInt(), -row.value("quantity").toInt(),
-                          QString("OS %1").arg(orderId));
+                          QString("OS %1").arg(orderId), row.value("total_cents"));
         }
         db.execute("UPDATE orders SET notes=COALESCE(?,notes),closed=datetime('now','localtime') WHERE id=?",
                    {notes.trimmed(), orderId});
