@@ -36,14 +36,21 @@ ApplicationWindow {
                 Repeater {
                     model: window.pages
                     delegate: Button {
+                        id: navigationButton
                         required property var modelData
                         required property int index
                         Layout.fillWidth: true
                         flat: true
                         highlighted: index === window.page
                         text: modelData[0]
+                        leftPadding: 12
+                        background: Rectangle {
+                            radius: 4
+                            color: navigationButton.highlighted ? "#28614e"
+                                   : navigationButton.hovered ? "#214c40" : "transparent"
+                        }
                         contentItem: Label {
-                            text: parent.text
+                            text: navigationButton.text
                             color: "#ffffff"
                             verticalAlignment: Text.AlignVCenter
                         }
@@ -84,6 +91,13 @@ ApplicationWindow {
         contentItem: Label { text: failure.text; wrapMode: Text.Wrap }
         standardButtons: Dialog.Ok
     }
-    property int page: 4
-    property var pages: [["Clientes","Clients.qml"], ["Funcionários","Employees.qml"], ["Distribuidores","Distributors.qml"], ["Produtos","Products.qml"], ["Ordens de serviço","Orders.qml"], ["Vendas de balcão","Sales.qml"]]
+    property int page: 0
+    readonly property var pages: [
+        ["Ordens de serviço", "Orders.qml"],
+        ["Vendas de balcão", "Sales.qml"],
+        ["Clientes", "Clients.qml"],
+        ["Produtos", "Products.qml"],
+        ["Funcionários", "Employees.qml"],
+        ["Distribuidores", "Distributors.qml"]
+    ]
 }

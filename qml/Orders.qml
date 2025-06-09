@@ -7,6 +7,7 @@ RecordPage {
     id: page
     title: "Ordens de serviço"
     singular: "OS"
+    noun: "OS"
     secondary: "plate"
     property int statusFilter: 0
     readonly property var allOrders: { workshop.revision; return workshop.orders() }
@@ -83,20 +84,22 @@ RecordPage {
             text: "Salvar descrição"
             onClicked: workshop.updateNotes(page.current.id, orderNotes.text)
         }
+        RowLayout {
+            Button {
+                text: "Exportar OS em PDF"
+                onClicked: pdf.open()
+            }
+            Button {
+                visible: !page.current?.closed
+                enabled: lines.items.length > 0
+                text: "Finalizar OS"
+                onClicked: confirmation.open()
+            }
+        }
         OrderItems {
             id: lines
             orderId: page.current?.id ?? 0
             editable: !!page.current && !page.current.closed
-        }
-        Button {
-            visible: !page.current?.closed
-            enabled: lines.items.length > 0
-            text: "Finalizar OS"
-            onClicked: confirmation.open()
-        }
-        Button {
-            text: "Exportar OS em PDF"
-            onClicked: pdf.open()
         }
         Dialogs.FileDialog {
             id: pdf

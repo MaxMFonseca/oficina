@@ -6,6 +6,7 @@ ColumnLayout {
     id: root
     property string title
     property string singular
+    property string noun: singular.toLowerCase()
     property var records: []
     property var selected: null
     signal editRecord(var record)
@@ -29,7 +30,7 @@ ColumnLayout {
             ColumnLayout {
                 anchors.fill: parent
                 Button {
-                    text: "Adicionar " + root.singular.toLowerCase()
+                    text: "Adicionar " + root.noun
                     Layout.fillWidth: true
                     onClicked: root.choose(null)
                 }
@@ -79,7 +80,7 @@ ColumnLayout {
                     width: scroll.availableWidth
                     spacing: 12
                     Label {
-                        text: root.selected ? root.singular + " · " + root.selected.id : "Cadastro de " + root.singular.toLowerCase()
+                        text: root.selected ? root.singular + " · " + root.selected.id : "Cadastro de " + root.noun
                         font.bold: true
                         font.pixelSize: 20
                     }
