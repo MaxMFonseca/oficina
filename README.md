@@ -1,9 +1,13 @@
 # Oficina
 
-Gerenciador local de oficina mecânica em C++ e Qt Quick. Requer CMake, compilador C++17 e Qt 6.5 ou superior com Qt Quick Controls, Qt SQL e o driver SQLite.
+Aplicativo local em C++ e Qt Quick para gerenciar clientes, veículos, funcionários, distribuidores, estoque e vendas de balcão. As ordens de serviço podem ser exportadas em PDF. Os dados ficam em SQLite na pasta de dados do aplicativo.
+
+Requer CMake 3.21+, C++17 e Qt 6.5+ com Quick, Quick Controls, Quick Dialogs e o driver SQLite. Os testes usam Qt Test e Qt Quick Test.
 
 ```sh
 cmake -S . -B build
 cmake --build build
 ./build/oficina
 ```
+
+Para rodar os testes, use `ctest --test-dir build --output-on-failure`.
