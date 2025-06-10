@@ -19,4 +19,8 @@ ContactPage {
                 page.choose(null)
         }
     }
+    EmployeeOrderHistory {
+        visible: !!page.selected
+        employeeId: page.selected?.id ?? 0
+    }
 }

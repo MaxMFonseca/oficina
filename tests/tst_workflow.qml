@@ -124,6 +124,14 @@ TestCase {
         compare(workshop.orders()[0].notes, "Revisão completa\nFreios verificados")
         verify(!!workshop.orders()[0].closed)
 
+        click("Funcionários")
+        click("Mário")
+        verify(!!control("text", "Histórico de OS"))
+        tryVerify(() => !!lookup(window.contentItem, obj => obj.visible && obj.text === "OS 00001 · Ana"))
+        verify(!!control("text", "BBB1234 · Ka"))
+        verify(!!control("text", "Finalizada"))
+        click("Ordens de serviço")
+
         const filter = lookup(window.contentItem, obj => obj.visible && obj.textAt && obj.textAt(0) === "Todas as situações")
         verify(!!filter)
         filter.activated(1)

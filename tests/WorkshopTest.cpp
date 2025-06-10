@@ -12,6 +12,36 @@ class WorkshopTest : public QObject
     Q_OBJECT
 
 private slots:
+    void historyFollowsEmployeeId()
+    {
+        Database db(":memory:");
+        prepareWorkshop(db);
+        Workshop shop(db);
+        QVERIFY(shop.addClient("Ana", ""));
+        QVERIFY(shop.addVehicle(1, "AAA1234", "Uno"));
+        QVERIFY(shop.saveEmployee(0, "Rui", ""));
+        QVERIFY(shop.saveEmployee(0, "Rui", ""));
+        QVERIFY(shop.openOrder(1, 1, 1, "Revisão"));
+        QVERIFY(shop.addService(1, "Inspeção", 2, 1250));
+        QVERIFY(shop.closeOrder(1));
+        QVERIFY(shop.openOrder(1, 1, 2, "Suspensão"));
+        QVERIFY(shop.openOrder(1, 1, 1, "Freios"));
+        QVERIFY(shop.saveEmployee(1, "Rui Silva", ""));
+        QVERIFY(shop.setEmployeeActive(1, false));
+        const auto history = shop.employeeOrders(1);
+        QCOMPARE(history.size(), 2);
+        const auto open = history.first().toMap();
+        QCOMPARE(open.value("id").toInt(), 3);
+        QVERIFY(open.value("closed").isNull());
+        QCOMPARE(open.value("total").toInt(), 0);
+        const auto closed = history.last().toMap();
+        QCOMPARE(closed.value("id").toInt(), 1);
+        QVERIFY(!closed.value("closed").isNull());
+        QCOMPARE(closed.value("total").toInt(), 2500);
+        QCOMPARE(shop.employeeOrders(2).size(), 1);
+        QVERIFY(shop.employeeOrders(0).isEmpty());
+    }
+
     void workshopReopensWithOrderAndSaleHistory()
     {
         QTemporaryDir directory;

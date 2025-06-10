@@ -5,6 +5,14 @@ QVariantList Workshop::orders()
     return list("SELECT *,printf('OS %05d · %s',id,client_name) AS name FROM orders ORDER BY id DESC");
 }
 
+QVariantList Workshop::employeeOrders(int employeeId)
+{
+    return list("SELECT o.id,printf('OS %05d',o.id) AS number,o.opened,o.closed,o.client_name,"
+                "o.plate,o.model,o.notes,COALESCE(SUM(i.quantity*i.cents),0) AS total "
+                "FROM orders o LEFT JOIN order_items i ON i.order_id=o.id "
+                "WHERE o.employee_id=? GROUP BY o.id ORDER BY o.opened DESC,o.id DESC", {employeeId});
+}
+
 bool Workshop::openOrder(int clientId, int vehicleId, int employeeId, const QString &notes)
 {
     return change([&] {
