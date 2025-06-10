@@ -83,9 +83,23 @@ TestCase {
         enter("Valor unitário (R$)", "19,90")
         click("Cadastrar produto")
         click("Filtro de óleo\nTipo A\nF01")
-        enter("Quantidade (+ entrada / − saída)", "3")
-        enter("Motivo da movimentação", "Compra")
-        click("Registrar movimento")
+        enter("Quantidade", "6")
+        const basis = lookup(window.contentItem, obj => obj.visible && obj.textAt && obj.textAt(1) === "Valor total")
+        verify(!!basis)
+        basis.currentIndex = 1
+        enter("Valor total (R$)", "10,00")
+        click("Registrar entrada")
+        compare(workshop.movements(1)[0].total_cents, 1000)
+        verify(!!lookup(window.contentItem, obj => obj.visible && obj.text?.includes("≈") && obj.text.includes("1,67")))
+        const direction = lookup(window.contentItem, obj => obj.visible && obj.textAt && obj.textAt(1) === "Saída")
+        verify(!!direction)
+        direction.currentIndex = 1
+        basis.currentIndex = 0
+        enter("Quantidade", "3")
+        enter("Valor por unidade (R$)", "5,00")
+        click("Registrar saída")
+        compare(workshop.movements(1)[0].quantity, -3)
+        compare(workshop.movements(1)[0].total_cents, 1500)
 
         click("Ordens de serviço")
         pick("Cliente", 1)

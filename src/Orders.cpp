@@ -78,7 +78,7 @@ bool Workshop::closeOrder(int orderId, const QString &notes)
             const auto row = entry.toMap();
             if (!row.value("product_id").isNull())
                 moveStock(row.value("product_id").toInt(), -row.value("quantity").toInt(),
-                          QString("OS %1").arg(orderId), row.value("total_cents"));
+                          QString("OS %1").arg(orderId), row.value("total_cents").toLongLong());
         }
         db.execute("UPDATE orders SET notes=COALESCE(?,notes),closed=datetime('now','localtime') WHERE id=?",
                    {notes.trimmed(), orderId});

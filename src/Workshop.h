@@ -31,7 +31,7 @@ public:
     Q_INVOKABLE bool saveProduct(int id, const QString &code, const QString &name, int cents);
 
     Q_INVOKABLE QVariantList movements(int productId);
-    Q_INVOKABLE bool adjustStock(int productId, int quantity, const QString &reason);
+    Q_INVOKABLE bool adjustStock(int productId, int quantity, const QString &reason, qint64 amountCents, bool perUnit);
 
     Q_INVOKABLE QVariantList orders();
     Q_INVOKABLE bool openOrder(int clientId, int vehicleId, int employeeId, const QString &notes);
@@ -58,7 +58,7 @@ signals:
 
 private:
     void requireOpen(int orderId);
-    void moveStock(int productId, int quantity, const QString &reason, const QVariant &totalCents = {});
+    void moveStock(int productId, int quantity, const QString &reason, qint64 totalCents);
     Database &db;
     int generation = 0;
     QVariantList list(const QString &sql, const QVariantList &values = {});

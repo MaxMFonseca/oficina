@@ -25,7 +25,7 @@ private slots:
             QVERIFY(shop.addVehicle(1, "BBB1234", "Ka"));
             QVERIFY(shop.saveEmployee(0, "Rui", ""));
             QVERIFY(shop.saveProduct(0, "F01", "Filtro", 1150));
-            QVERIFY(shop.adjustStock(1, 5, "Entrada"));
+            QVERIFY(shop.adjustStock(1, 5, "Entrada", 100, true));
             QVERIFY(shop.openOrder(1, 2, 1, "Revisão"));
             QVERIFY(shop.addOrderProduct(1, 1, 2));
             QVERIFY(shop.closeOrder(1));
@@ -108,7 +108,7 @@ private slots:
         prepareWorkshop(db);
         Workshop shop(db);
         QVERIFY(shop.saveProduct(0, "P", "Pneu", 29999));
-        QVERIFY(shop.adjustStock(1, 2, "Entrada"));
+        QVERIFY(shop.adjustStock(1, 2, "Entrada", 100, true));
         QVariantMap item{{"product_id", 1}, {"quantity", 2}, {"cents", 29999}};
         QVERIFY(!shop.sell(0, {item, item}));
         QVERIFY(db.rows("SELECT * FROM sales").isEmpty());
@@ -130,12 +130,12 @@ private slots:
         QVERIFY(shop.openOrder(1, 1, 1, ""));
         QVERIFY(!shop.closeOrder(1));
         QVERIFY(shop.saveProduct(0, "A", "Filtro", 2500));
-        QVERIFY(shop.adjustStock(1, 2, "Entrada"));
+        QVERIFY(shop.adjustStock(1, 2, "Entrada", 100, true));
         QVERIFY(shop.addOrderProduct(1, 1, 2));
         QVERIFY(shop.addOrderProduct(1, 1, 1));
         QVERIFY(!shop.closeOrder(1));
         QCOMPARE(shop.movements(1).size(), 1);
-        QVERIFY(shop.adjustStock(1, 1, "Reposição"));
+        QVERIFY(shop.adjustStock(1, 1, "Reposição", 100, true));
         QVERIFY(shop.closeOrder(1));
         QVERIFY(!shop.closeOrder(1));
         QVERIFY(!shop.removeItem(1, 1));
@@ -178,14 +178,43 @@ private slots:
         QCOMPARE(shop.orders().front().toMap().value("employee_name").toString(), "Rui");
     }
 
+    void recordStockAmounts()
+    {
+        Database db(":memory:");
+        prepareWorkshop(db);
+        Workshop shop(db);
+        QVERIFY(shop.saveProduct(0, "A", "Arruela", 500));
+        db.execute("INSERT INTO stock_moves(product_id,quantity,reason) VALUES (1,1,'Antigo')");
+        QVERIFY(shop.adjustStock(1, 3, "", 1000, false));
+        QVERIFY(shop.adjustStock(1, 2, "Reposição", 125, true));
+        QVERIFY(shop.adjustStock(1, -2, "Uso", 350, true));
+        QVERIFY(shop.adjustStock(1, -3, "", 1100, false));
+        QVERIFY(!shop.adjustStock(1, 0, "", 100, false));
+        QVERIFY(!shop.adjustStock(1, 1, "", -1, true));
+        QVERIFY(!shop.adjustStock(1, -2, "", 100, false));
+        const auto history = shop.movements(1);
+        QCOMPARE(history.size(), 5);
+        QCOMPARE(history.at(0).toMap().value("total_cents").toLongLong(), 1100LL);
+        QCOMPARE(history.at(1).toMap().value("total_cents").toLongLong(), 700LL);
+        QCOMPARE(history.at(2).toMap().value("total_cents").toLongLong(), 250LL);
+        QCOMPARE(history.at(3).toMap().value("total_cents").toLongLong(), 1000LL);
+        QVERIFY(history.last().toMap().value("total_cents").isNull());
+        QCOMPARE(shop.products().first().toMap().value("stock").toInt(), 1);
+        QVERIFY(shop.adjustStock(1, 999999, "", 99999999, true));
+        QCOMPARE(shop.movements(1).first().toMap().value("total_cents").toLongLong(), 999999LL * 99999999);
+        QVERIFY(shop.adjustStock(1, -999999, "", 999999LL * 99999999, false));
+        QVERIFY(shop.adjustStock(1, 1, "", 0, true));
+        QCOMPARE(shop.movements(1).first().toMap().value("total_cents").toLongLong(), 0LL);
+    }
+
     void stockCannotBecomeNegative()
     {
         Database db(":memory:");
         prepareWorkshop(db);
         Workshop shop(db);
         QVERIFY(shop.saveProduct(0, "A", "Arruela", 25));
-        QVERIFY(shop.adjustStock(1, 4, "Entrada"));
-        QVERIFY(!shop.adjustStock(1, -5, "Ajuste"));
+        QVERIFY(shop.adjustStock(1, 4, "Entrada", 100, true));
+        QVERIFY(!shop.adjustStock(1, -5, "Ajuste", 100, true));
         QCOMPARE(shop.movements(1).size(), 1);
         QCOMPARE(shop.products().front().toMap().value("stock").toInt(), 4);
     }
