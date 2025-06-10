@@ -6,6 +6,7 @@ ColumnLayout {
     property string caption
     property alias text: field.text
     property alias validator: field.validator
+    property alias placeholderText: field.placeholderText
     Layout.fillWidth: true
     spacing: 3
     Label { text: parent.caption; color: "#44584e" }
