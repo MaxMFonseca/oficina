@@ -32,6 +32,13 @@ ColumnLayout {
                 .some(value => value && fold(value).includes(term))
     })
 
+    readonly property double serviceTotal: matches.reduce((sum, order) => sum + order.service_total, 0)
+    readonly property double productTotal: matches.reduce((sum, order) => sum + order.product_total, 0)
+
+    function money(cents) {
+        return (cents / 100).toLocaleCurrencyString(Qt.locale("pt_BR"), "R$")
+    }
+
     function fold(text) {
         return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
     }
@@ -85,6 +92,17 @@ ColumnLayout {
         text: history.dateError
         color: "#97382f"
     }
+    Flow {
+        visible: !history.dateError
+        Layout.fillWidth: true
+        spacing: 16
+        Label {
+            text: "Total geral: " + history.money(history.serviceTotal + history.productTotal)
+            font.bold: true
+        }
+        Label { text: "Serviços: " + history.money(history.serviceTotal) }
+        Label { text: "Produtos: " + history.money(history.productTotal) }
+    }
     Label {
         visible: !history.dateError && !history.matches.length
         text: history.orders.length ? "Nenhuma OS corresponde aos filtros." : "Nenhuma OS atribuída a este funcionário."
@@ -123,7 +141,7 @@ ColumnLayout {
                 Label {
                     text: "Abertura: " + Qt.formatDate(modelData.opened.slice(0, 10), "dd/MM/yyyy")
                           + " " + modelData.opened.slice(11, 16)
-                          + "   ·   Total: " + (modelData.total / 100).toLocaleCurrencyString(Qt.locale("pt_BR"), "R$")
+                          + "   ·   Total: " + history.money(modelData.total)
                 }
                 Label {
                     visible: text.length > 0

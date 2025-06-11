@@ -58,6 +58,16 @@ TestCase {
         compare(field.recordId, id)
     }
 
+    function checkHistoryTotals(total, services, products) {
+        function check(label, cents) {
+            const amount = (cents / 100).toLocaleCurrencyString(Qt.locale("pt_BR"), "R$")
+            verify(!!control("text", label + ": " + amount))
+        }
+        check("Total geral", total)
+        check("Serviços", services)
+        check("Produtos", products)
+    }
+
     function test_serviceAndSale() {
         failOnWarning(/.*/)
         click("Clientes")
@@ -124,20 +134,25 @@ TestCase {
         compare(workshop.orders()[0].notes, "Revisão completa\nFreios verificados")
         verify(!!workshop.orders()[0].closed)
 
+        verify(workshop.openOrder(1, 1, 1, "Alinhamento"))
+        verify(workshop.addService(2, "Alinhar rodas", 2, 1234))
         click("Funcionários")
         click("Mário")
+        checkHistoryTotals(9458, 7468, 1990)
         verify(!!control("text", "Histórico de OS"))
         tryVerify(() => !!lookup(window.contentItem, obj => obj.visible && obj.text === "OS 00001 · Ana"))
         verify(!!control("text", "BBB1234 · Ka"))
         verify(!!control("text", "Finalizada"))
 
-        const openedDay = workshop.orders()[0].opened.slice(0, 10)
+        const openedDay = workshop.orders().find(order => order.id === 1).opened.slice(0, 10)
         const today = Qt.formatDate(openedDay, "dd/MM/yyyy")
         enter("Buscar no histórico", "OLEO")
         enter("Abertura de", today)
         enter("Abertura até", today)
         tryVerify(() => !!lookup(window.contentItem, obj => obj.visible && obj.text === "OS 00001 · Ana"))
+        checkHistoryTotals(6990, 5000, 1990)
         enter("Buscar no histórico", "Sem correspondência")
+        checkHistoryTotals(0, 0, 0)
         verify(!!control("text", "Nenhuma OS corresponde aos filtros."))
         enter("Buscar no histórico", "bbb1234")
         const previousDay = new Date(openedDay + "T12:00:00")
@@ -151,13 +166,16 @@ TestCase {
         click("Limpar filtros")
         compare(control("caption", "Buscar no histórico").text, "")
         compare(control("caption", "Abertura até").text, "")
+        checkHistoryTotals(9458, 7468, 1990)
         tryVerify(() => !!lookup(window.contentItem, obj => obj.visible && obj.text === "OS 00001 · Ana"))
         enter("Abertura de", "01/01/9999")
+        checkHistoryTotals(0, 0, 0)
         verify(!!control("text", "Nenhuma OS corresponde aos filtros."))
         click("Adicionar funcionário")
         enter("Nome", "Lia")
         click("Cadastrar")
         click("Lia")
+        checkHistoryTotals(0, 0, 0)
         compare(control("caption", "Abertura de").text, "")
         verify(!!control("text", "Nenhuma OS atribuída a este funcionário."))
         click("Ordens de serviço")

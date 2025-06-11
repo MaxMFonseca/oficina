@@ -9,6 +9,8 @@ QVariantList Workshop::employeeOrders(int employeeId)
 {
     return list("SELECT o.id,printf('OS %05d',o.id) AS number,o.opened,o.closed,o.client_name,"
                 "o.plate,o.model,o.notes,GROUP_CONCAT(i.description, char(10)) AS items, "
+                "COALESCE(SUM(i.quantity*i.cents) FILTER (WHERE i.product_id IS NULL),0) AS service_total, "
+                "COALESCE(SUM(i.quantity*i.cents) FILTER (WHERE i.product_id IS NOT NULL),0) AS product_total, "
                 "COALESCE(SUM(i.quantity*i.cents),0) AS total "
                 "FROM orders o LEFT JOIN order_items i ON i.order_id=o.id "
                 "WHERE o.employee_id=? GROUP BY o.id ORDER BY o.opened DESC,o.id DESC", {employeeId});
