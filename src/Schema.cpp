@@ -69,14 +69,7 @@ void prepareWorkshop(Database &db)
         {
             R"(ALTER TABLE order_items ADD COLUMN product_id INTEGER REFERENCES products(id))"
         },
-        {
-            R"(CREATE TABLE sales(id INTEGER PRIMARY KEY, client_id INTEGER REFERENCES clients(id), client_name TEXT NOT NULL,
-                created TEXT NOT NULL DEFAULT (datetime('now','localtime'))))",
-            R"(CREATE TABLE sale_items(id INTEGER PRIMARY KEY, sale_id INTEGER NOT NULL REFERENCES sales(id),
-                product_id INTEGER NOT NULL REFERENCES products(id), description TEXT NOT NULL,
-                quantity INTEGER NOT NULL CHECK(quantity BETWEEN 1 AND 9999), cents INTEGER NOT NULL CHECK(cents>=0)))",
-            R"(CREATE INDEX sale_item_sale ON sale_items(sale_id))"
-        },
+        {},
         {},
         {
             R"(ALTER TABLE products DROP COLUMN distributor_id)"
@@ -88,5 +81,6 @@ void prepareWorkshop(Database &db)
         {
             R"(ALTER TABLE stock_moves ADD COLUMN total_cents INTEGER CHECK(total_cents >= 0))"
         },
+        {},
     });
 }

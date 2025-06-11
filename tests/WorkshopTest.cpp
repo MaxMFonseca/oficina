@@ -42,7 +42,7 @@ private slots:
         QVERIFY(shop.employeeOrders(0).isEmpty());
     }
 
-    void workshopReopensWithOrderAndSaleHistory()
+    void workshopReopensWithOrderAndStockHistory()
     {
         QTemporaryDir directory;
         const QString path = directory.filePath("oficina.sqlite");
@@ -59,8 +59,6 @@ private slots:
             QVERIFY(shop.openOrder(1, 2, 1, "Revisão"));
             QVERIFY(shop.addOrderProduct(1, 1, 2));
             QVERIFY(shop.closeOrder(1));
-            QVariantMap item{{"product_id", 1}, {"quantity", 1}, {"cents", 1150}};
-            QVERIFY(shop.sell(1, {item}));
             QVERIFY(shop.editClient(1, "Ana Silva", "456"));
             QVERIFY(shop.saveProduct(1, "F01", "Filtro", 1200));
         }
@@ -73,12 +71,10 @@ private slots:
         QCOMPARE(order.value("plate").toString(), "BBB1234");
         QVERIFY(!order.value("closed").isNull());
         QCOMPARE(reopened.orderItems(1).first().toMap().value("subtotal").toInt(), 2300);
-        QCOMPARE(reopened.sales().first().toMap().value("total").toInt(), 1150);
         const auto moves = reopened.movements(1);
-        QCOMPARE(moves.size(), 3);
-        QCOMPARE(moves.at(0).toMap().value("total_cents").toLongLong(), 1150LL);
-        QCOMPARE(moves.at(1).toMap().value("total_cents").toLongLong(), 2300LL);
-        QCOMPARE(reopened.products().first().toMap().value("stock").toInt(), 2);
+        QCOMPARE(moves.size(), 2);
+        QCOMPARE(moves.first().toMap().value("total_cents").toLongLong(), 2300LL);
+        QCOMPARE(reopened.products().first().toMap().value("stock").toInt(), 3);
     }
 
     void longOrderPdfIsPaginated()
@@ -130,23 +126,6 @@ private slots:
         QVERIFY(pdf.open(QIODevice::ReadOnly));
         QCOMPARE(pdf.read(5), QByteArray("%PDF-"));
         QVERIFY(!shop.exportOrder(1, QUrl::fromLocalFile(output.filePath("inexistente/os.pdf"))));
-    }
-
-    void saleUsesSharedStock()
-    {
-        Database db(":memory:");
-        prepareWorkshop(db);
-        Workshop shop(db);
-        QVERIFY(shop.saveProduct(0, "P", "Pneu", 29999));
-        QVERIFY(shop.adjustStock(1, 2, "Entrada", 100, true));
-        QVariantMap item{{"product_id", 1}, {"quantity", 2}, {"cents", 29999}};
-        QVERIFY(!shop.sell(0, {item, item}));
-        QVERIFY(db.rows("SELECT * FROM sales").isEmpty());
-        QCOMPARE(shop.movements(1).size(), 1);
-        QVERIFY(shop.sell(0, {item}));
-        QCOMPARE(shop.sales().first().toMap().value("total").toInt(), 59998);
-        QCOMPARE(shop.saleItems(1).first().toMap().value("quantity").toInt(), 2);
-        QCOMPARE(shop.products().front().toMap().value("stock").toInt(), 0);
     }
 
     void closingOrderIsAtomic()

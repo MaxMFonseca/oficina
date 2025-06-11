@@ -46,11 +46,6 @@ public:
 
     Q_INVOKABLE bool closeOrder(int orderId, const QString &notes = {});
 
-    Q_INVOKABLE bool sell(int clientId, const QVariantList &cart);
-
-    Q_INVOKABLE QVariantList sales();
-    Q_INVOKABLE QVariantList saleItems(int saleId);
-
     Q_INVOKABLE bool exportOrder(int orderId, const QUrl &destination);
 
 signals:

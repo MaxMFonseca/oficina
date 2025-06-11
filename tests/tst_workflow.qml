@@ -68,7 +68,7 @@ TestCase {
         check("Produtos", products)
     }
 
-    function test_serviceAndSale() {
+    function test_workshopOrders() {
         failOnWarning(/.*/)
         click("Clientes")
         enter("Nome", "Ana")
@@ -184,15 +184,23 @@ TestCase {
         verify(!!filter)
         filter.activated(1)
         verify(!lookup(window.contentItem, obj => obj.visible && obj.text === "Exportar OS em PDF"))
-        click("Vendas de balcão")
+        verify(!window.pages.some(page => page[0] === "Vendas de balcão"))
+        click("Adicionar OS")
+        pick("Cliente", 1)
+        pick("Veículo do cliente", 1)
+        pick("Funcionário responsável", 1)
+        click("Abrir ordem de serviço")
         pick("Produto", 1)
         click("Incluir produto")
-        click("Produtos")
-        click("Vendas de balcão")
-        click("Concluir venda")
-        compare(workshop.sales()[0].total, 1990)
+        click("Finalizar OS")
+        tryCompare(confirm, "opened", true)
+        confirm.accept()
+        const order = workshop.orders()[0]
+        verify(!!order.closed)
+        const items = workshop.orderItems(order.id)
+        compare(items.length, 1)
+        compare(items[0].product_id, 1)
+        compare(items[0].subtotal, 1990)
         compare(workshop.products()[0].stock, 1)
-        pick("Consultar venda registrada", 1)
-        compare(workshop.saleItems(1)[0].description, "F01 · Filtro de óleo\nTipo A")
     }
 }

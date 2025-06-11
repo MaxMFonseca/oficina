@@ -7,7 +7,7 @@ ColumnLayout {
     required property var submit
     readonly property var products: {
         workshop.revision
-        return workshop.products().map(p => Object.assign({}, p, {description: p.code + " · " + p.name, name: p.code + " · " + p.name + "  |  Estoque: " + p.stock}))
+        return workshop.products().map(p => ({id: p.id, name: p.code + " · " + p.name + "  |  Estoque: " + p.stock}))
     }
     Layout.fillWidth: true
     Picker { id: product; caption: "Produto"; options: line.products }

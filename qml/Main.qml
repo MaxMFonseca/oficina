@@ -94,7 +94,6 @@ ApplicationWindow {
     property int page: 0
     readonly property var pages: [
         ["Ordens de serviço", "Orders.qml"],
-        ["Vendas de balcão", "Sales.qml"],
         ["Clientes", "Clients.qml"],
         ["Produtos", "Products.qml"],
         ["Funcionários", "Employees.qml"]
