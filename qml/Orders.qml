@@ -27,13 +27,15 @@ RecordPage {
     }
 
     readonly property var allOrders: { workshop.revision; return workshop.orders() }
-    records: allOrders.filter(row => matchesStage(row) && matchesPayment(row))
+    records: allOrders.filter(row => matchesStage(row) && matchesPayment(row) && dates.includes(row.opened))
     readonly property var current: selected ? allOrders.find(row => row.id === selected.id) : null
     onRecordsChanged: {
         if (selected && !records.some(row => row.id === selected.id))
             choose(null)
     }
     listFilter: ColumnLayout {
+        Layout.fillWidth: true
+        OrderDateRange { id: dates }
         ComboBox {
             Layout.fillWidth: true
             currentIndex: page.statusFilter
@@ -87,6 +89,8 @@ RecordPage {
                         page.statusFilter = 0
                     if (!page.matchesPayment(order))
                         page.paymentFilter = 0
+                    if (!dates.includes(order.opened))
+                        dates.clear()
                     page.choose(order)
                 }
             }

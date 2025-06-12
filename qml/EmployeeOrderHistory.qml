@@ -9,21 +9,9 @@ ColumnLayout {
         workshop.revision
         return employeeId > 0 ? workshop.employeeOrders(employeeId) : []
     }
-    readonly property var firstDay: isoDate(startDate.text)
-    readonly property var lastDay: isoDate(endDate.text)
-    readonly property string dateError: {
-        if (firstDay === null)
-            return "Informe uma data inicial válida (DD/MM/AAAA)."
-        if (lastDay === null)
-            return "Informe uma data final válida (DD/MM/AAAA)."
-        if (firstDay && lastDay && firstDay > lastDay)
-            return "A data final deve ser igual ou posterior à inicial."
-        return ""
-    }
     readonly property string term: fold(search.text.trim())
-    readonly property var matches: dateError ? [] : orders.filter(order => {
-        const day = order.opened.slice(0, 10)
-        if ((firstDay && day < firstDay) || (lastDay && day > lastDay))
+    readonly property var matches: orders.filter(order => {
+        if (!dates.includes(order.opened))
             return false
         if (!term)
             return true
@@ -43,22 +31,9 @@ ColumnLayout {
         return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
     }
 
-    function isoDate(text) {
-        const value = text.trim()
-        if (!value)
-            return ""
-        const parts = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value)
-        if (!parts || parts[3] === "0000")
-            return null
-        const iso = parts[3] + "-" + parts[2] + "-" + parts[1]
-        const date = new Date(iso + "T00:00:00Z")
-        return !isNaN(date.getTime()) && date.toISOString().slice(0, 10) === iso ? iso : null
-    }
-
     function clearFilters() {
         search.text = ""
-        startDate.text = ""
-        endDate.text = ""
+        dates.clear()
     }
     onEmployeeIdChanged: clearFilters()
 
@@ -78,22 +53,16 @@ ColumnLayout {
     }
     RowLayout {
         Layout.fillWidth: true
-        Entry { id: startDate; caption: "Abertura de"; placeholderText: "DD/MM/AAAA" }
-        Entry { id: endDate; caption: "Abertura até"; placeholderText: "DD/MM/AAAA" }
+        OrderDateRange { id: dates }
         Button {
             Layout.alignment: Qt.AlignBottom
-            enabled: search.text.length > 0 || startDate.text.length > 0 || endDate.text.length > 0
+            enabled: search.text.length > 0 || dates.active
             text: "Limpar filtros"
             onClicked: history.clearFilters()
         }
     }
-    Label {
-        visible: text.length > 0
-        text: history.dateError
-        color: "#97382f"
-    }
     Flow {
-        visible: !history.dateError
+        visible: !dates.dateError
         Layout.fillWidth: true
         spacing: 16
         Label {
@@ -104,7 +73,7 @@ ColumnLayout {
         Label { text: "Produtos: " + history.money(history.productTotal) }
     }
     Label {
-        visible: !history.dateError && !history.matches.length
+        visible: !dates.dateError && !history.matches.length
         text: history.orders.length ? "Nenhuma OS corresponde aos filtros." : "Nenhuma OS atribuída a este funcionário."
     }
     ListView {
