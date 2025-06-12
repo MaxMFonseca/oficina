@@ -41,7 +41,8 @@ bool Workshop::setOrderPaymentStatus(int orderId, const QString &status)
 
 QVariantList Workshop::orders()
 {
-    return list("SELECT *,printf('OS %05d · %s',id,client_name) AS name FROM orders ORDER BY id DESC");
+    return list("SELECT *,printf('OS %05d · %s',id,client_name) AS name,"
+                "plate || char(10) || stage || ' · ' || payment_status AS summary FROM orders ORDER BY id DESC");
 }
 
 QVariantList Workshop::employeeOrders(int employeeId)

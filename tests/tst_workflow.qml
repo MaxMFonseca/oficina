@@ -58,6 +58,13 @@ TestCase {
         compare(field.recordId, id)
     }
 
+    function selectOption(combo, text) {
+        const index = combo.find(text)
+        verify(index >= 0, "Opção ausente: " + text)
+        combo.activated(index)
+        wait(0)
+    }
+
     function checkHistoryTotals(total, services, products) {
         function check(label, cents) {
             const amount = (cents / 100).toLocaleCurrencyString(Qt.locale("pt_BR"), "R$")
@@ -118,6 +125,14 @@ TestCase {
         enterTwoLines("Descrição da solicitação", "Revisão anual", "Verificar freios")
         click("Abrir ordem de serviço")
         compare(control("caption", "Descrição da solicitação").text, "Revisão anual\nVerificar freios")
+        const stage = control("objectName", "orderStage")
+        const payment = control("objectName", "orderPayment")
+        compare(stage.currentText, "Não iniciada")
+        compare(payment.currentText, "Pendente")
+        selectOption(stage, "Em diagnóstico")
+        compare(stage.currentText, "Em diagnóstico")
+        selectOption(payment, "Pagando parcelado")
+        compare(workshop.orders()[0].payment_status, "Pagando parcelado")
         enterTwoLines("Serviço executado", "Troca de óleo", "Substituir filtro")
         enter("Valor unitário (R$)", "50")
         click("Incluir serviço")
@@ -133,6 +148,12 @@ TestCase {
         confirm.accept()
         compare(workshop.orders()[0].notes, "Revisão completa\nFreios verificados")
         verify(!!workshop.orders()[0].closed)
+        compare(stage.currentText, "Finalizada")
+        selectOption(stage, "Entregue")
+        compare(payment.currentText, "Pagando parcelado")
+        compare(workshop.orders()[0].stage, "Entregue")
+        tryVerify(() => !!lookup(window.contentItem, obj => obj.visible
+                                 && obj.text === "OS 00001 · Ana\nBBB1234\nEntregue · Pagando parcelado"))
 
         verify(workshop.openOrder(1, 1, 1, "Alinhamento"))
         verify(workshop.addService(2, "Alinhar rodas", 2, 1234))
@@ -182,7 +203,15 @@ TestCase {
 
         const filter = lookup(window.contentItem, obj => obj.visible && obj.textAt && obj.textAt(0) === "Todas as situações")
         verify(!!filter)
-        filter.activated(1)
+        const paymentFilter = control("objectName", "paymentFilter")
+        const page = control("title", "Ordens de serviço")
+        selectOption(filter, "Entregue")
+        selectOption(paymentFilter, "Pagando parcelado")
+        compare(page.records.length, 1)
+        compare(page.records[0].id, 1)
+        selectOption(paymentFilter, "Pago")
+        compare(page.records.length, 0)
+        selectOption(filter, "Em diagnóstico")
         verify(!lookup(window.contentItem, obj => obj.visible && obj.text === "Exportar OS em PDF"))
         verify(!window.pages.some(page => page[0] === "Vendas de balcão"))
         click("Adicionar OS")
@@ -195,6 +224,8 @@ TestCase {
         click("Finalizar OS")
         tryCompare(confirm, "opened", true)
         confirm.accept()
+        compare(filter.currentText, "Todas as situações")
+        compare(paymentFilter.currentText, "Todos os pagamentos")
         const order = workshop.orders()[0]
         verify(!!order.closed)
         const items = workshop.orderItems(order.id)

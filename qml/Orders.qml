@@ -8,20 +8,47 @@ RecordPage {
     title: "Ordens de serviço"
     singular: "OS"
     noun: "OS"
-    secondary: "plate"
+    secondary: "summary"
     property int statusFilter: 0
+    property int paymentFilter: 0
+    readonly property var stageFilters: ["Todas as situações", "Todas em aberto", "Todas finalizadas",
+                                         ...workshop.openStages, ...workshop.closedStages]
+    readonly property var paymentFilters: ["Todos os pagamentos", ...workshop.paymentStatuses]
+    function matchesStage(row) {
+        switch (statusFilter) {
+        case 0: return true
+        case 1: return !row.closed
+        case 2: return !!row.closed
+        default: return stageFilters[statusFilter] === row.stage
+        }
+    }
+    function matchesPayment(row) {
+        return paymentFilter === 0 || paymentFilters[paymentFilter] === row.payment_status
+    }
+
     readonly property var allOrders: { workshop.revision; return workshop.orders() }
-    records: allOrders.filter(row => statusFilter === 0 || (statusFilter === 2) === !!row.closed)
+    records: allOrders.filter(row => matchesStage(row) && matchesPayment(row))
     readonly property var current: selected ? allOrders.find(row => row.id === selected.id) : null
     onRecordsChanged: {
         if (selected && !records.some(row => row.id === selected.id))
             choose(null)
     }
-    listFilter: ComboBox {
-        currentIndex: page.statusFilter
-        model: ["Todas as situações", "Em aberto", "Finalizadas"]
-        Accessible.name: "Filtrar por situação"
-        onActivated: index => page.statusFilter = index
+    listFilter: ColumnLayout {
+        ComboBox {
+            Layout.fillWidth: true
+            currentIndex: page.statusFilter
+            model: page.stageFilters
+            Accessible.name: "Filtrar por etapa de atendimento"
+            onActivated: index => page.statusFilter = index
+        }
+        ComboBox {
+            objectName: "paymentFilter"
+            Layout.fillWidth: true
+            currentIndex: page.paymentFilter
+            model: page.paymentFilters
+            Accessible.name: "Filtrar por pagamento"
+            onActivated: index => page.paymentFilter = index
+        }
     }
     onEditRecord: record => {
         customer.recordId = 0
@@ -55,9 +82,12 @@ RecordPage {
             enabled: customer.recordId > 0 && vehicle.recordId > 0 && employee.recordId > 0
             onClicked: {
                 if (workshop.openOrder(customer.recordId, vehicle.recordId, employee.recordId, notes.text)) {
-                    if (page.statusFilter === 2)
+                    const order = page.allOrders[0]
+                    if (!page.matchesStage(order))
                         page.statusFilter = 0
-                    page.choose(page.allOrders[0])
+                    if (!page.matchesPayment(order))
+                        page.paymentFilter = 0
+                    page.choose(order)
                 }
             }
         }
@@ -72,12 +102,34 @@ RecordPage {
         }
         Label { text: (page.current?.plate ?? "") + "  ·  " + (page.current?.model ?? "") }
         Label { text: "Responsável: " + (page.current?.employee_name ?? "") }
-        Label {
-            text: page.current?.closed ? "Finalizada em " + page.current.closed : "Em aberto"
-            color: "#216855"
-            font.bold: true
-        }
         Label { text: "Abertura: " + (page.current?.opened ?? "") }
+        Label {
+            visible: !!page.current?.closed
+            text: "Finalizada em " + (page.current?.closed ?? "")
+        }
+        RowLayout {
+            ColumnLayout {
+                Label { text: "Etapa de atendimento" }
+                ComboBox {
+                    objectName: "orderStage"
+                    Accessible.name: "Etapa de atendimento"
+                    model: page.current?.closed ? workshop.closedStages : workshop.openStages
+                    currentIndex: model.indexOf(page.current?.stage ?? "")
+                    displayText: page.current?.stage ?? ""
+                    onActivated: index => workshop.setOrderStage(page.current.id, textAt(index))
+                }
+            }
+            ColumnLayout {
+                Label { text: "Pagamento" }
+                ComboBox {
+                    objectName: "orderPayment"
+                    Accessible.name: "Pagamento"
+                    model: workshop.paymentStatuses
+                    currentIndex: model.indexOf(page.current?.payment_status ?? "")
+                    onActivated: index => workshop.setOrderPaymentStatus(page.current.id, textAt(index))
+                }
+            }
+        }
         DescriptionField { id: orderNotes; caption: "Descrição da solicitação"; readOnly: !!page.current?.closed }
         Button {
             visible: !page.current?.closed && orderNotes.text !== (page.current?.notes ?? "")
