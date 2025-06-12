@@ -1,5 +1,44 @@
 #include "Workshop.h"
 
+QStringList Workshop::openStages() const
+{
+    return {"Não iniciada", "Em diagnóstico", "Em execução"};
+}
+
+QStringList Workshop::closedStages() const
+{
+    return {"Finalizada", "Entregue"};
+}
+
+QStringList Workshop::paymentStatuses() const
+{
+    return {"Pendente", "Pagando parcelado", "Pago", "Não informado"};
+}
+
+bool Workshop::setOrderStage(int orderId, const QString &stage)
+{
+    return change([&] {
+        const bool closed = closedStages().contains(stage);
+        if (!closed && !openStages().contains(stage))
+            throw std::runtime_error("Etapa de atendimento inválida.");
+        auto query = db.execute("UPDATE orders SET stage=? WHERE id=? AND (closed IS NOT NULL)=?",
+                                {stage, orderId, closed});
+        if (!query.numRowsAffected())
+            throw std::runtime_error("Essa etapa não está disponível para a OS.");
+    });
+}
+
+bool Workshop::setOrderPaymentStatus(int orderId, const QString &status)
+{
+    return change([&] {
+        if (!paymentStatuses().contains(status))
+            throw std::runtime_error("Situação de pagamento inválida.");
+        auto query = db.execute("UPDATE orders SET payment_status=? WHERE id=?", {status, orderId});
+        if (!query.numRowsAffected())
+            throw std::runtime_error("Ordem não encontrada.");
+    });
+}
+
 QVariantList Workshop::orders()
 {
     return list("SELECT *,printf('OS %05d · %s',id,client_name) AS name FROM orders ORDER BY id DESC");
@@ -91,7 +130,7 @@ bool Workshop::closeOrder(int orderId, const QString &notes)
                 moveStock(row.value("product_id").toInt(), -row.value("quantity").toInt(),
                           QString("OS %1").arg(orderId), row.value("total_cents").toLongLong());
         }
-        db.execute("UPDATE orders SET notes=COALESCE(?,notes),closed=datetime('now','localtime') WHERE id=?",
+        db.execute("UPDATE orders SET stage='Finalizada',notes=COALESCE(?,notes),closed=datetime('now','localtime') WHERE id=?",
                    {notes.trimmed(), orderId});
     });
 }

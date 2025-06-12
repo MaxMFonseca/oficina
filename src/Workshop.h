@@ -2,12 +2,16 @@
 
 #include "Database.h"
 #include <QObject>
+#include <QStringList>
 #include <QUrl>
 
 class Workshop : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(int revision READ revision NOTIFY changed)
+    Q_PROPERTY(QStringList openStages READ openStages CONSTANT)
+    Q_PROPERTY(QStringList closedStages READ closedStages CONSTANT)
+    Q_PROPERTY(QStringList paymentStatuses READ paymentStatuses CONSTANT)
 
 public:
     explicit Workshop(Database &database) : db(database) {}
@@ -34,6 +38,11 @@ public:
     Q_INVOKABLE QVariantList movements(int productId);
     Q_INVOKABLE bool adjustStock(int productId, int quantity, const QString &reason, qint64 amountCents, bool perUnit);
 
+    QStringList openStages() const;
+    QStringList closedStages() const;
+    QStringList paymentStatuses() const;
+    Q_INVOKABLE bool setOrderStage(int orderId, const QString &stage);
+    Q_INVOKABLE bool setOrderPaymentStatus(int orderId, const QString &status);
     Q_INVOKABLE QVariantList orders();
     Q_INVOKABLE bool openOrder(int clientId, int vehicleId, int employeeId, const QString &notes);
 

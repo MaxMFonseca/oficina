@@ -12,6 +12,21 @@ class WorkshopTest : public QObject
     Q_OBJECT
 
 private slots:
+    void migratesOrderStatuses()
+    {
+        Database db(":memory:");
+        db.execute("CREATE TABLE orders(id INTEGER PRIMARY KEY,closed TEXT)");
+        db.execute("INSERT INTO orders VALUES (1,NULL),(2,'2026-01-15 12:00:00')");
+        db.execute("PRAGMA user_version = 17");
+        prepareWorkshop(db);
+        const auto orders = db.rows("SELECT * FROM orders ORDER BY id");
+        QCOMPARE(orders.first().toMap().value("stage").toString(), "Em aberto");
+        QCOMPARE(orders.last().toMap().value("stage").toString(), "Finalizada");
+        for (const auto &order : orders)
+            QCOMPARE(order.toMap().value("payment_status").toString(), "Não informado");
+        QCOMPARE(orders.last().toMap().value("closed").toString(), "2026-01-15 12:00:00");
+    }
+
     void historyFollowsEmployeeId()
     {
         Database db(":memory:");
@@ -58,7 +73,18 @@ private slots:
             QVERIFY(shop.adjustStock(1, 5, "Entrada", 100, true));
             QVERIFY(shop.openOrder(1, 2, 1, "Revisão"));
             QVERIFY(shop.addOrderProduct(1, 1, 2));
+            QVERIFY(shop.setOrderStage(1, "Em diagnóstico"));
+            QVERIFY(shop.setOrderStage(1, "Em execução"));
+            QVERIFY(!shop.setOrderStage(1, "Entregue"));
+            QVERIFY(!shop.setOrderStage(1, "inexistente"));
+            QVERIFY(!shop.setOrderStage(2, "Em execução"));
+            QVERIFY(shop.setOrderPaymentStatus(1, "Pagando parcelado"));
+            QVERIFY(!shop.setOrderPaymentStatus(1, "inexistente"));
+            QVERIFY(!shop.setOrderPaymentStatus(2, "Pago"));
             QVERIFY(shop.closeOrder(1));
+            QCOMPARE(shop.orders().first().toMap().value("stage").toString(), "Finalizada");
+            QVERIFY(!shop.setOrderStage(1, "Em diagnóstico"));
+            QVERIFY(shop.setOrderStage(1, "Entregue"));
             QVERIFY(shop.editClient(1, "Ana Silva", "456"));
             QVERIFY(shop.saveProduct(1, "F01", "Filtro", 1200));
         }
@@ -69,6 +95,13 @@ private slots:
         const auto order = reopened.orders().first().toMap();
         QCOMPARE(order.value("client_name").toString(), "Ana");
         QCOMPARE(order.value("plate").toString(), "BBB1234");
+        QCOMPARE(order.value("stage").toString(), "Entregue");
+        QCOMPARE(order.value("payment_status").toString(), "Pagando parcelado");
+        QVERIFY(reopened.setOrderPaymentStatus(1, "Pago"));
+        const auto paid = reopened.orders().first().toMap();
+        QCOMPARE(paid.value("stage").toString(), "Entregue");
+        QCOMPARE(paid.value("payment_status").toString(), "Pago");
+        QCOMPARE(paid.value("closed"), order.value("closed"));
         QVERIFY(!order.value("closed").isNull());
         QCOMPARE(reopened.orderItems(1).first().toMap().value("subtotal").toInt(), 2300);
         const auto moves = reopened.movements(1);
@@ -142,7 +175,9 @@ private slots:
         QVERIFY(shop.adjustStock(1, 2, "Entrada", 100, true));
         QVERIFY(shop.addOrderProduct(1, 1, 2));
         QVERIFY(shop.addOrderProduct(1, 1, 1));
+        QVERIFY(shop.setOrderStage(1, "Em execução"));
         QVERIFY(!shop.closeOrder(1));
+        QCOMPARE(shop.orders().first().toMap().value("stage").toString(), "Em execução");
         QCOMPARE(shop.movements(1).size(), 1);
         QVERIFY(shop.adjustStock(1, 1, "Reposição", 100, true));
         QVERIFY(shop.closeOrder(1));
@@ -182,6 +217,9 @@ private slots:
         QVERIFY(!shop.openOrder(2, 1, 1, ""));
         QVERIFY(!shop.openOrder(1, 1, 0, ""));
         QVERIFY(shop.openOrder(1, 1, 1, "Inspeção"));
+        const auto order = shop.orders().first().toMap();
+        QCOMPARE(order.value("stage").toString(), "Não iniciada");
+        QCOMPARE(order.value("payment_status").toString(), "Pendente");
         QVERIFY(shop.setEmployeeActive(1, false));
         QVERIFY(!shop.openOrder(1, 1, 1, ""));
         QCOMPARE(shop.orders().front().toMap().value("employee_name").toString(), "Rui");

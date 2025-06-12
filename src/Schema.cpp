@@ -82,5 +82,11 @@ void prepareWorkshop(Database &db)
             R"(ALTER TABLE stock_moves ADD COLUMN total_cents INTEGER CHECK(total_cents >= 0))"
         },
         {},
+        {
+            R"(ALTER TABLE orders ADD COLUMN stage TEXT NOT NULL DEFAULT 'Não iniciada')",
+            R"(ALTER TABLE orders ADD COLUMN payment_status TEXT NOT NULL DEFAULT 'Pendente')",
+            R"(UPDATE orders SET stage=CASE WHEN closed IS NULL THEN 'Em aberto' ELSE 'Finalizada' END,
+                                 payment_status='Não informado')"
+        },
     });
 }
