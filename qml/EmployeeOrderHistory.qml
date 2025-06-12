@@ -28,7 +28,7 @@ ColumnLayout {
         if (!term)
             return true
         return [order.number, "OS " + order.id, order.client_name, order.plate, order.model,
-                order.notes, order.items, order.closed ? "Finalizada" : "Em aberto"]
+                order.notes, order.items, order.stage, order.payment_status, order.closed ? "Finalizada" : "Em aberto"]
                 .some(value => value && fold(value).includes(term))
     })
 
@@ -74,7 +74,7 @@ ColumnLayout {
     Entry {
         id: search
         caption: "Buscar no histórico"
-        placeholderText: "Nº da OS, cliente, placa, modelo, descrição ou situação"
+        placeholderText: "Nº da OS, cliente, placa, modelo, descrição, etapa ou pagamento"
     }
     RowLayout {
         Layout.fillWidth: true
@@ -130,7 +130,7 @@ ColumnLayout {
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
-                    Label { text: modelData.closed ? "Finalizada" : "Em aberto"; color: "#216855" }
+                    Label { text: modelData.stage; color: "#216855" }
                 }
                 Label {
                     text: modelData.plate + " · " + modelData.model
@@ -138,6 +138,7 @@ ColumnLayout {
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
+                Label { text: "Pagamento: " + modelData.payment_status }
                 Label {
                     text: "Abertura: " + Qt.formatDate(modelData.opened.slice(0, 10), "dd/MM/yyyy")
                           + " " + modelData.opened.slice(11, 16)
