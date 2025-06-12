@@ -126,6 +126,10 @@ private slots:
             QVERIFY(shop.addService(1, QString("Revisão %1").arg(i), 2, 100));
         QVERIFY(shop.saveProduct(0, "F01", "Filtro\nTipo A", 799));
         QVERIFY(shop.addOrderProduct(1, 1, 3));
+        QVERIFY(shop.adjustStock(1, 3, "Entrada", 123, true));
+        QVERIFY(shop.closeOrder(1));
+        QVERIFY(shop.setOrderStage(1, "Entregue"));
+        QVERIFY(shop.setOrderPaymentStatus(1, "Pagando parcelado"));
         QTemporaryDir output;
         const QString path = output.filePath("ordem.pdf");
         QVERIFY(shop.exportOrder(1, QUrl::fromLocalFile(path)));
@@ -135,6 +139,9 @@ private slots:
         QCOMPARE(reader.exitCode(), 0);
         const QString content = QString::fromUtf8(reader.readAllStandardOutput()).replace(QChar(0xa0), ' ');
         QVERIFY(content.count('\f') > 1);
+        QVERIFY(content.contains("Etapa: Entregue"));
+        QVERIFY(content.contains("Pagamento: Pagando parcelado"));
+        QVERIFY(content.contains("Finalizada em " + shop.orders().first().toMap().value("closed").toString()));
         QVERIFY(content.contains("João & Filhos"));
         QVERIFY(content.contains("Inspeção <inicial>"));
         QVERIFY(content.contains("Revisão 120"));
