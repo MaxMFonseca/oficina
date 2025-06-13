@@ -39,21 +39,24 @@ bool Workshop::setOrderPaymentStatus(int orderId, const QString &status)
     });
 }
 
+static const QString orderTotals = QStringLiteral(
+    "COALESCE(SUM(i.quantity*i.cents) FILTER (WHERE i.product_id IS NULL),0) AS service_total,"
+    "COALESCE(SUM(i.quantity*i.cents) FILTER (WHERE i.product_id IS NOT NULL),0) AS product_total,"
+    "COALESCE(SUM(i.quantity*i.cents),0) AS total "
+    "FROM orders o LEFT JOIN order_items i ON i.order_id=o.id ");
+
 QVariantList Workshop::orders()
 {
-    return list("SELECT *,printf('OS %05d · %s',id,client_name) AS name,"
-                "plate || char(10) || stage || ' · ' || payment_status AS summary FROM orders ORDER BY id DESC");
+    return list("SELECT o.*,printf('OS %05d · %s',o.id,o.client_name) AS name,"
+                "o.plate || char(10) || o.stage || ' · ' || o.payment_status AS summary,"
+                + orderTotals + "GROUP BY o.id ORDER BY o.id DESC");
 }
 
 QVariantList Workshop::employeeOrders(int employeeId)
 {
     return list("SELECT o.id,printf('OS %05d',o.id) AS number,o.opened,o.closed,o.stage,o.payment_status,o.client_name,"
-                "o.plate,o.model,o.notes,GROUP_CONCAT(i.description, char(10)) AS items, "
-                "COALESCE(SUM(i.quantity*i.cents) FILTER (WHERE i.product_id IS NULL),0) AS service_total, "
-                "COALESCE(SUM(i.quantity*i.cents) FILTER (WHERE i.product_id IS NOT NULL),0) AS product_total, "
-                "COALESCE(SUM(i.quantity*i.cents),0) AS total "
-                "FROM orders o LEFT JOIN order_items i ON i.order_id=o.id "
-                "WHERE o.employee_id=? GROUP BY o.id ORDER BY o.opened DESC,o.id DESC", {employeeId});
+                "o.plate,o.model,o.notes,GROUP_CONCAT(i.description, char(10)) AS items,"
+                + orderTotals + "WHERE o.employee_id=? GROUP BY o.id ORDER BY o.opened DESC,o.id DESC", {employeeId});
 }
 
 bool Workshop::openOrder(int clientId, int vehicleId, int employeeId, const QString &notes)

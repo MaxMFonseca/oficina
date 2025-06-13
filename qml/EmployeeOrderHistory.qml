@@ -20,13 +20,6 @@ ColumnLayout {
                 .some(value => value && fold(value).includes(term))
     })
 
-    readonly property double serviceTotal: matches.reduce((sum, order) => sum + order.service_total, 0)
-    readonly property double productTotal: matches.reduce((sum, order) => sum + order.product_total, 0)
-
-    function money(cents) {
-        return (cents / 100).toLocaleCurrencyString(Qt.locale("pt_BR"), "R$")
-    }
-
     function fold(text) {
         return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
     }
@@ -61,16 +54,11 @@ ColumnLayout {
             onClicked: history.clearFilters()
         }
     }
-    Flow {
+    OrderTotals {
+        id: totals
         visible: !dates.dateError
-        Layout.fillWidth: true
-        spacing: 16
-        Label {
-            text: "Total geral: " + history.money(history.serviceTotal + history.productTotal)
-            font.bold: true
-        }
-        Label { text: "Serviços: " + history.money(history.serviceTotal) }
-        Label { text: "Produtos: " + history.money(history.productTotal) }
+        orders: history.matches
+        partsLabel: "Produtos"
     }
     Label {
         visible: !dates.dateError && !history.matches.length
@@ -111,7 +99,7 @@ ColumnLayout {
                 Label {
                     text: "Abertura: " + Qt.formatDate(modelData.opened.slice(0, 10), "dd/MM/yyyy")
                           + " " + modelData.opened.slice(11, 16)
-                          + "   ·   Total: " + history.money(modelData.total)
+                          + "   ·   Total: " + totals.money(modelData.total)
                 }
                 Label {
                     visible: text.length > 0

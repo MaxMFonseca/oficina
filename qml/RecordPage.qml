@@ -8,6 +8,11 @@ ColumnLayout {
     property string singular
     property string noun: singular.toLowerCase()
     property var records: []
+    property alias searchText: search.text
+    readonly property var visibleRecords: records.filter(matchesSearch)
+    function matchesSearch(row) {
+        return (row.name + " " + (row[secondary] ?? "")).toLocaleLowerCase().includes(searchText.trim().toLocaleLowerCase())
+    }
     property var selected: null
     signal editRecord(var record)
     function choose(record) {
@@ -49,7 +54,7 @@ ColumnLayout {
                     Layout.fillHeight: true
                     Layout.fillWidth: true
                     clip: true
-                    model: root.records.filter(row => (row.name + " " + (row[root.secondary] ?? "")).toLocaleLowerCase().includes(search.text.trim().toLocaleLowerCase()))
+                    model: root.visibleRecords
                     ScrollBar.vertical: ScrollBar {}
                     delegate: ItemDelegate {
                         required property var modelData

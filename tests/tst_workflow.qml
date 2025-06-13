@@ -65,14 +65,14 @@ TestCase {
         wait(0)
     }
 
-    function checkHistoryTotals(total, services, products) {
+    function checkTotals(total, services, products, partsLabel = "Produtos") {
         function check(label, cents) {
             const amount = (cents / 100).toLocaleCurrencyString(Qt.locale("pt_BR"), "R$")
             verify(!!control("text", label + ": " + amount))
         }
         check("Total geral", total)
         check("Serviços", services)
-        check("Produtos", products)
+        check(partsLabel, products)
     }
 
     function test_workshopOrders() {
@@ -159,18 +159,18 @@ TestCase {
         verify(workshop.addService(2, "Alinhar rodas", 2, 1234))
         click("Funcionários")
         click("Mário")
-        checkHistoryTotals(9458, 7468, 1990)
+        checkTotals(9458, 7468, 1990)
         verify(!!control("text", "Histórico de OS"))
         tryVerify(() => !!lookup(window.contentItem, obj => obj.visible && obj.text === "OS 00001 · Ana"))
         verify(!!control("text", "BBB1234 · Ka"))
         verify(!!control("text", "Entregue"))
         verify(!!control("text", "Pagamento: Pagando parcelado"))
         enter("Buscar no histórico", "entregue")
-        checkHistoryTotals(6990, 5000, 1990)
+        checkTotals(6990, 5000, 1990)
         enter("Buscar no histórico", "parcelado")
-        checkHistoryTotals(6990, 5000, 1990)
+        checkTotals(6990, 5000, 1990)
         enter("Buscar no histórico", "nao iniciada")
-        checkHistoryTotals(2468, 2468, 0)
+        checkTotals(2468, 2468, 0)
 
         const openedDay = workshop.orders().find(order => order.id === 1).opened.slice(0, 10)
         const today = Qt.formatDate(openedDay, "dd/MM/yyyy")
@@ -178,9 +178,9 @@ TestCase {
         enter("Abertura de", today)
         enter("Abertura até", today)
         tryVerify(() => !!lookup(window.contentItem, obj => obj.visible && obj.text === "OS 00001 · Ana"))
-        checkHistoryTotals(6990, 5000, 1990)
+        checkTotals(6990, 5000, 1990)
         enter("Buscar no histórico", "Sem correspondência")
-        checkHistoryTotals(0, 0, 0)
+        checkTotals(0, 0, 0)
         verify(!!control("text", "Nenhuma OS corresponde aos filtros."))
         enter("Buscar no histórico", "bbb1234")
         const previousDay = new Date(openedDay + "T12:00:00")
@@ -194,16 +194,16 @@ TestCase {
         click("Limpar filtros")
         compare(control("caption", "Buscar no histórico").text, "")
         compare(control("caption", "Abertura até").text, "")
-        checkHistoryTotals(9458, 7468, 1990)
+        checkTotals(9458, 7468, 1990)
         tryVerify(() => !!lookup(window.contentItem, obj => obj.visible && obj.text === "OS 00001 · Ana"))
         enter("Abertura de", "01/01/9999")
-        checkHistoryTotals(0, 0, 0)
+        checkTotals(0, 0, 0)
         verify(!!control("text", "Nenhuma OS corresponde aos filtros."))
         click("Adicionar funcionário")
         enter("Nome", "Lia")
         click("Cadastrar")
         click("Lia")
-        checkHistoryTotals(0, 0, 0)
+        checkTotals(0, 0, 0)
         compare(control("caption", "Abertura de").text, "")
         verify(!!control("text", "Nenhuma OS atribuída a este funcionário."))
         click("Ordens de serviço")
@@ -212,9 +212,15 @@ TestCase {
         verify(!!filter)
         const paymentFilter = control("objectName", "paymentFilter")
         const page = control("title", "Ordens de serviço")
+        checkTotals(9458, 7468, 1990, "Peças")
+        const search = control("placeholderText", "Pesquisar")
+        search.text = "BBB1234"
+        checkTotals(6990, 5000, 1990, "Peças")
+        search.text = ""
         enter("Abertura de", today)
         enter("Abertura até", today)
         compare(page.records.length, 2)
+        checkTotals(9458, 7468, 1990, "Peças")
         enter("Abertura até", Qt.formatDate(previousDay, "dd/MM/yyyy"))
         compare(page.records.length, 0)
         verify(!!control("text", "A data final deve ser igual ou posterior à inicial."))
@@ -228,8 +234,13 @@ TestCase {
         selectOption(paymentFilter, "Pagando parcelado")
         compare(page.records.length, 1)
         compare(page.records[0].id, 1)
+        checkTotals(6990, 5000, 1990, "Peças")
+        search.text = "AAA1234"
+        checkTotals(0, 0, 0, "Peças")
+        search.text = ""
         selectOption(paymentFilter, "Pago")
         compare(page.records.length, 0)
+        checkTotals(0, 0, 0, "Peças")
         selectOption(filter, "Em diagnóstico")
         verify(!lookup(window.contentItem, obj => obj.visible && obj.text === "Exportar OS em PDF"))
         verify(!window.pages.some(page => page[0] === "Vendas de balcão"))

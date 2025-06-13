@@ -51,6 +51,10 @@ RecordPage {
             Accessible.name: "Filtrar por pagamento"
             onActivated: index => page.paymentFilter = index
         }
+        OrderTotals {
+            visible: !dates.dateError
+            orders: page.visibleRecords
+        }
     }
     onEditRecord: record => {
         customer.recordId = 0
@@ -91,6 +95,8 @@ RecordPage {
                         page.paymentFilter = 0
                     if (!dates.includes(order.opened))
                         dates.clear()
+                    if (!page.matchesSearch(order))
+                        page.searchText = ""
                     page.choose(order)
                 }
             }
