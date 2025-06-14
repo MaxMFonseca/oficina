@@ -20,4 +20,5 @@ Flow {
     Label { text: "Total geral: " + summary.amount("total"); font.bold: true }
     Label { text: "Serviços: " + summary.amount("service_total") }
     Label { text: summary.partsLabel + ": " + summary.amount("product_total") }
+    Label { text: "Valores externos: " + summary.amount("external_total") }
 }

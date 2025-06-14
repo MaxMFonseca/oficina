@@ -18,7 +18,10 @@ ColumnLayout {
             Label {
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
-                text: (modelData.product_id ? "Produto · " : "Serviço · ") + modelData.description + "\n" + modelData.quantity + " × " + panel.money(modelData.cents)
+                textFormat: Text.PlainText
+                text: modelData.is_external ? "Externo · " + modelData.description
+                      : (modelData.product_id ? "Produto · " : "Serviço · ") + modelData.description
+                        + "\n" + modelData.quantity + " × " + panel.money(modelData.cents)
             }
             Label { text: panel.money(modelData.subtotal) }
             ToolButton {
@@ -59,7 +62,25 @@ ColumnLayout {
         visible: panel.editable
         submit: (id, quantity) => workshop.addOrderProduct(panel.orderId, id, quantity)
     }
+    ColumnLayout {
+        visible: panel.editable
+        Layout.fillWidth: true
+        DescriptionField { id: externalDescription; caption: "Descrição do valor externo" }
+        PriceField { id: externalAmount; caption: "Valor externo (R$)" }
+        Button {
+            text: "Incluir valor externo"
+            enabled: externalDescription.text.trim().length > 0 && externalAmount.cents >= 0
+            onClicked: {
+                if (workshop.addExternalCharge(panel.orderId, externalDescription.text, externalAmount.cents)) {
+                    externalDescription.text = ""
+                    externalAmount.text = ""
+                }
+            }
+        }
+    }
     onOrderIdChanged: {
+        externalDescription.text = ""
+        externalAmount.text = ""
         productLine.clear()
         description.text = ""
         price.text = ""
