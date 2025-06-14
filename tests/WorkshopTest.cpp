@@ -17,6 +17,8 @@ private slots:
         Database db(":memory:");
         db.execute("CREATE TABLE orders(id INTEGER PRIMARY KEY,closed TEXT)");
         db.execute("INSERT INTO orders VALUES (1,NULL),(2,'2026-01-15 12:00:00')");
+        db.execute("CREATE TABLE order_items(product_id INTEGER, quantity INTEGER)");
+        db.execute("INSERT INTO order_items VALUES (NULL,2),(1,3)");
         db.execute("PRAGMA user_version = 17");
         prepareWorkshop(db);
         const auto orders = db.rows("SELECT * FROM orders ORDER BY id");
@@ -25,6 +27,49 @@ private slots:
         for (const auto &order : orders)
             QCOMPARE(order.toMap().value("payment_status").toString(), "Não informado");
         QCOMPARE(orders.last().toMap().value("closed").toString(), "2026-01-15 12:00:00");
+        QCOMPARE(db.rows("SELECT * FROM order_items WHERE is_external=0").size(), 2);
+    }
+
+    void externalChargesBelongToTheirOrder()
+    {
+        Database db(":memory:");
+        prepareWorkshop(db);
+        Workshop shop(db);
+        QVERIFY(shop.addClient("Ana", ""));
+        QVERIFY(shop.addVehicle(1, "ABC1234", "Ka"));
+        QVERIFY(shop.saveEmployee(0, "Rui", ""));
+        QVERIFY(shop.saveProduct(0, "P1", "Filtro", 500));
+        QVERIFY(shop.openOrder(1, 1, 1, ""));
+        QVERIFY(!shop.addExternalCharge(1, "  ", 900));
+        QVERIFY(!shop.addExternalCharge(1, "Guincho", -1));
+        QVERIFY(!shop.addExternalCharge(2, "Guincho", 900));
+        QVERIFY(shop.addExternalCharge(1, " Guincho\nTerceirizado ", 905));
+        const auto item = shop.orderItems(1).first().toMap();
+        QCOMPARE(item.value("description").toString(), "Guincho\nTerceirizado");
+        QCOMPARE(item.value("subtotal").toInt(), 905);
+        QVERIFY(item.value("is_external").toBool());
+        QVERIFY(shop.addExternalCharge(1, "Pedágio", 110));
+        QVERIFY(shop.removeItem(1, shop.orderItems(1).last().toMap().value("id").toInt()));
+        QVERIFY(shop.closeOrder(1));
+        QVERIFY(!shop.addExternalCharge(1, "Frete", 100));
+        QVERIFY(!shop.removeItem(1, item.value("id").toInt()));
+        QVERIFY(shop.movements(1).isEmpty());
+
+        QVERIFY(shop.openOrder(1, 1, 1, ""));
+        QVERIFY(shop.addService(2, "Instalação", 2, 300));
+        QVERIFY(shop.addOrderProduct(2, 1, 3));
+        QVERIFY(shop.addExternalCharge(2, "Guincho", 405));
+        for (const auto &orders : {shop.orders(), shop.employeeOrders(1)}) {
+            const auto mixed = orders.first().toMap();
+            QCOMPARE(mixed.value("service_total").toInt(), 600);
+            QCOMPARE(mixed.value("product_total").toInt(), 1500);
+            QCOMPARE(mixed.value("external_total").toInt(), 405);
+            QCOMPARE(mixed.value("total").toInt(), 2505);
+            const auto externalOnly = orders.last().toMap();
+            QCOMPARE(externalOnly.value("service_total").toInt(), 0);
+            QCOMPARE(externalOnly.value("product_total").toInt(), 0);
+            QCOMPARE(externalOnly.value("total").toInt(), 905);
+        }
     }
 
     void historyFollowsEmployeeId()

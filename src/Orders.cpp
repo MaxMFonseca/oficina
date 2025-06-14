@@ -40,8 +40,9 @@ bool Workshop::setOrderPaymentStatus(int orderId, const QString &status)
 }
 
 static const QString orderTotals = QStringLiteral(
-    "COALESCE(SUM(i.quantity*i.cents) FILTER (WHERE i.product_id IS NULL),0) AS service_total,"
+    "COALESCE(SUM(i.quantity*i.cents) FILTER (WHERE i.product_id IS NULL AND i.is_external=0),0) AS service_total,"
     "COALESCE(SUM(i.quantity*i.cents) FILTER (WHERE i.product_id IS NOT NULL),0) AS product_total,"
+    "COALESCE(SUM(i.cents) FILTER (WHERE i.is_external=1),0) AS external_total,"
     "COALESCE(SUM(i.quantity*i.cents),0) AS total "
     "FROM orders o LEFT JOIN order_items i ON i.order_id=o.id ");
 
@@ -100,6 +101,15 @@ bool Workshop::addService(int orderId, const QString &description, int quantity,
     });
 }
 
+bool Workshop::addExternalCharge(int orderId, const QString &description, int cents)
+{
+    return change([&] {
+        requireOpen(orderId);
+        db.execute("INSERT INTO order_items(order_id,description,quantity,cents,is_external) VALUES (?,?,1,?,1)",
+                   {orderId, description.trimmed(), cents});
+    });
+}
+
 bool Workshop::removeItem(int orderId, int itemId)
 {
     return change([&] {
@@ -127,7 +137,7 @@ bool Workshop::closeOrder(int orderId, const QString &notes)
         requireOpen(orderId);
         const auto items = db.rows("SELECT product_id,quantity,quantity*cents AS total_cents FROM order_items WHERE order_id=?", {orderId});
         if (items.isEmpty())
-            throw std::runtime_error("Inclua um serviço ou produto antes de finalizar.");
+            throw std::runtime_error("Inclua pelo menos um item antes de finalizar a OS.");
         for (const auto &entry : items) {
             const auto row = entry.toMap();
             if (!row.value("product_id").isNull())

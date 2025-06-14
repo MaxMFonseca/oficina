@@ -88,5 +88,9 @@ void prepareWorkshop(Database &db)
             R"(UPDATE orders SET stage=CASE WHEN closed IS NULL THEN 'Em aberto' ELSE 'Finalizada' END,
                                  payment_status='Não informado')"
         },
+        {
+            R"(ALTER TABLE order_items ADD COLUMN is_external INTEGER NOT NULL DEFAULT 0
+               CHECK(is_external=0 OR (is_external=1 AND product_id IS NULL AND quantity=1)))"
+        },
     });
 }

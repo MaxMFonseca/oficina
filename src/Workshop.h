@@ -49,6 +49,7 @@ public:
     Q_INVOKABLE QVariantList orderItems(int orderId);
     Q_INVOKABLE bool updateNotes(int orderId, const QString &notes);
     Q_INVOKABLE bool addService(int orderId, const QString &description, int quantity, int cents);
+    Q_INVOKABLE bool addExternalCharge(int orderId, const QString &description, int cents);
     Q_INVOKABLE bool removeItem(int orderId, int itemId);
 
     Q_INVOKABLE bool addOrderProduct(int orderId, int productId, int quantity);
