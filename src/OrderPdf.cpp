@@ -34,23 +34,32 @@ static QString orderHtml(const QVariantMap &order, const QVariantList &items)
             "<th align='right'>Unitário</th><th align='right'>Subtotal</th></tr></thead>";
     qlonglong products = 0;
     qlonglong services = 0;
+    qlonglong externalCharges = 0;
     for (const auto &entry : items) {
         const auto row = entry.toMap();
-        const bool service = row.value("product_id").isNull();
+        const bool external = row.value("is_external").toBool();
         const qlonglong cents = row.value("cents").toLongLong();
         const int quantity = row.value("quantity").toInt();
         const qlonglong subtotal = cents * quantity;
-        if (service)
+        QString type;
+        if (external) {
+            type = "Externo";
+            externalCharges += subtotal;
+        } else if (row.value("product_id").isNull()) {
+            type = "Serviço";
             services += subtotal;
-        else
+        } else {
+            type = "Produto";
             products += subtotal;
+        }
         html += QStringLiteral("<tr><td>%1</td><td>%2</td><td align='center'>%3</td>"
                                "<td align='right'>%4</td><td align='right'>%5</td></tr>")
-                    .arg(service ? "Serviço" : "Produto", escaped(row, "description"), QString::number(quantity),
-                         amount(cents), amount(subtotal));
+                    .arg(type, escaped(row, "description"), external ? QString() : QString::number(quantity),
+                         external ? QString() : amount(cents), amount(subtotal));
     }
-    html += QStringLiteral("</table><p align='right'>Serviços: %1<br>Produtos: %2<br><b>Total: %3</b></p>")
-                .arg(amount(services), amount(products), amount(services + products));
+    html += QStringLiteral("</table><p align='right'>Serviços: %1<br>Produtos: %2<br>"
+                           "Valores externos: %3<br><b>Total: %4</b></p>")
+                .arg(amount(services), amount(products), amount(externalCharges), amount(services + products + externalCharges));
     return html;
 }
 

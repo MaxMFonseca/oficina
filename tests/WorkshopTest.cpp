@@ -171,6 +171,7 @@ private slots:
             QVERIFY(shop.addService(1, QString("Revisão %1").arg(i), 2, 100));
         QVERIFY(shop.saveProduct(0, "F01", "Filtro\nTipo A", 799));
         QVERIFY(shop.addOrderProduct(1, 1, 3));
+        QVERIFY(shop.addExternalCharge(1, "Guincho & pedágio", 811));
         QVERIFY(shop.adjustStock(1, 3, "Entrada", 123, true));
         QVERIFY(shop.closeOrder(1));
         QVERIFY(shop.setOrderStage(1, "Entregue"));
@@ -191,7 +192,11 @@ private slots:
         QVERIFY(content.contains("Inspeção <inicial>"));
         QVERIFY(content.contains("Revisão 120"));
         QVERIFY(content.contains(QRegularExpression("F01 · Filtro[^\n]*\n[^\n]*Tipo A")));
-        QVERIFY(content.contains("263,97"));
+        QVERIFY(content.contains(QRegularExpression("Externo\\s+Guincho & pedágio[^\n]*8,11")));
+        QVERIFY(content.contains("Serviços: R$ 240,00"));
+        QVERIFY(content.contains("Produtos: R$ 23,97"));
+        QVERIFY(content.contains("Valores externos: R$ 8,11"));
+        QVERIFY(content.contains("Total: R$ 272,08"));
         QVERIFY(content.count("Subtotal") > 1);
     }
 
