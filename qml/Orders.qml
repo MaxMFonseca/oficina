@@ -74,7 +74,8 @@ RecordPage {
         }
         Picker {
             id: vehicle
-            caption: "Veículo do cliente"
+            caption: "Veículo (opcional)"
+            prompt: "Sem veículo"
             options: { workshop.revision; return workshop.vehicles(customer.recordId) }
         }
         Picker {
@@ -85,7 +86,7 @@ RecordPage {
         DescriptionField { id: notes; caption: "Descrição da solicitação" }
         Button {
             text: "Abrir ordem de serviço"
-            enabled: customer.recordId > 0 && vehicle.recordId > 0 && employee.recordId > 0
+            enabled: customer.recordId > 0 && employee.recordId > 0
             onClicked: {
                 if (workshop.openOrder(customer.recordId, vehicle.recordId, employee.recordId, notes.text)) {
                     const order = page.allOrders[0]
@@ -110,7 +111,7 @@ RecordPage {
             font.pixelSize: 22
             font.bold: true
         }
-        Label { text: (page.current?.plate ?? "") + "  ·  " + (page.current?.model ?? "") }
+        Label { text: page.current?.plate ? page.current.plate + " · " + page.current.model : "Sem veículo" }
         Label { text: "Responsável: " + (page.current?.employee_name ?? "") }
         Label { text: "Abertura: " + (page.current?.opened ?? "") }
         Label {

@@ -15,7 +15,7 @@ ColumnLayout {
             return false
         if (!term)
             return true
-        return [order.number, "OS " + order.id, order.client_name, order.plate, order.model,
+        return [order.number, "OS " + order.id, order.client_name, order.plate || "Sem veículo", order.model,
                 order.notes, order.items, order.stage, order.payment_status, order.closed ? "Finalizada" : "Em aberto"]
                 .some(value => value && fold(value).includes(term))
     })
@@ -90,7 +90,7 @@ ColumnLayout {
                     Label { text: modelData.stage; color: "#216855" }
                 }
                 Label {
-                    text: modelData.plate + " · " + modelData.model
+                    text: modelData.plate ? modelData.plate + " · " + modelData.model : "Sem veículo"
                     textFormat: Text.PlainText
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
