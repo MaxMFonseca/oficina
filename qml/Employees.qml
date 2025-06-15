@@ -19,8 +19,9 @@ ContactPage {
                 page.choose(null)
         }
     }
-    EmployeeOrderHistory {
+    OrderHistory {
+        byClient: false
         visible: !!page.selected
-        employeeId: page.selected?.id ?? 0
+        contactId: page.selected?.id ?? 0
     }
 }

@@ -4,10 +4,13 @@ import QtQuick.Layouts
 
 ColumnLayout {
     id: history
-    required property int employeeId
+    required property int contactId
+    required property bool byClient
     readonly property var orders: {
         workshop.revision
-        return employeeId > 0 ? workshop.employeeOrders(employeeId) : []
+        if (contactId <= 0)
+            return []
+        return byClient ? workshop.clientOrders(contactId) : workshop.employeeOrders(contactId)
     }
     readonly property string term: fold(search.text.trim())
     readonly property var matches: orders.filter(order => {
@@ -15,7 +18,7 @@ ColumnLayout {
             return false
         if (!term)
             return true
-        return [order.number, "OS " + order.id, order.client_name, order.plate || "Sem veículo", order.model,
+        return [order.number, "OS " + order.id, byClient ? order.employee_name : order.client_name, order.plate || "Sem veículo", order.model,
                 order.notes, order.items, order.stage, order.payment_status, order.closed ? "Finalizada" : "Em aberto"]
                 .some(value => value && fold(value).includes(term))
     })
@@ -28,7 +31,7 @@ ColumnLayout {
         search.text = ""
         dates.clear()
     }
-    onEmployeeIdChanged: clearFilters()
+    onContactIdChanged: clearFilters()
 
     Layout.fillWidth: true
     spacing: 10
@@ -42,7 +45,8 @@ ColumnLayout {
     Entry {
         id: search
         caption: "Buscar no histórico"
-        placeholderText: "Nº da OS, cliente, placa, modelo, descrição, etapa ou pagamento"
+        placeholderText: "Nº da OS, " + (history.byClient ? "responsável" : "cliente")
+                         + ", placa, modelo, descrição, etapa ou pagamento"
     }
     RowLayout {
         Layout.fillWidth: true
@@ -62,7 +66,8 @@ ColumnLayout {
     }
     Label {
         visible: !dates.dateError && !history.matches.length
-        text: history.orders.length ? "Nenhuma OS corresponde aos filtros." : "Nenhuma OS atribuída a este funcionário."
+        text: history.orders.length ? "Nenhuma OS corresponde aos filtros."
+              : history.byClient ? "Nenhuma OS registrada para este cliente." : "Nenhuma OS atribuída a este funcionário."
     }
     ListView {
         id: results
@@ -81,7 +86,8 @@ ColumnLayout {
                 RowLayout {
                     Layout.fillWidth: true
                     Label {
-                        text: modelData.number + " · " + modelData.client_name
+                        text: modelData.number + " · " + (history.byClient ? "Responsável: " + modelData.employee_name
+                                                                          : modelData.client_name)
                         textFormat: Text.PlainText
                         font.bold: true
                         wrapMode: Text.Wrap

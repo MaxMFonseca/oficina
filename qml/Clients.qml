@@ -28,4 +28,9 @@ RecordPage {
         visible: page.selected !== null
         clientId: page.selected?.id ?? 0
     }
+    OrderHistory {
+        byClient: true
+        visible: !!page.selected
+        contactId: page.selected?.id ?? 0
+    }
 }
