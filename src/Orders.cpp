@@ -49,7 +49,8 @@ static const QString orderTotals = QStringLiteral(
 QVariantList Workshop::orders()
 {
     return list("SELECT o.*,printf('OS %05d · %s',o.id,o.client_name) AS name,"
-                "o.plate || char(10) || o.stage || ' · ' || o.payment_status AS summary,"
+                "CASE WHEN o.vehicle_id IS NULL THEN '' ELSE o.plate || char(10) END "
+                "|| o.stage || ' · ' || o.payment_status AS summary,"
                 + orderTotals + "GROUP BY o.id ORDER BY o.id DESC");
 }
 
@@ -64,12 +65,13 @@ bool Workshop::openOrder(int clientId, int vehicleId, int employeeId, const QStr
 {
     return change([&] {
         auto query = db.execute(
-            "INSERT INTO orders(vehicle_id,employee_id,client_name,client_phone,plate,model,employee_name,notes) "
-            "SELECT v.id,e.id,c.name,c.phone,v.plate,v.model,e.name,? "
-            "FROM vehicles v JOIN clients c ON c.id=v.client_id JOIN employees e ON e.id=? AND e.active=1 "
-            "WHERE v.id=? AND c.id=?", {notes.trimmed(), employeeId, vehicleId, clientId});
+            "INSERT INTO orders(client_id,vehicle_id,employee_id,client_name,client_phone,plate,model,employee_name,notes) "
+            "SELECT c.id,v.id,e.id,c.name,c.phone,COALESCE(v.plate,''),COALESCE(v.model,''),e.name,? "
+            "FROM clients c JOIN employees e ON e.id=? AND e.active=1 "
+            "LEFT JOIN vehicles v ON v.id=? AND v.client_id=c.id "
+            "WHERE c.id=? AND (?=0 OR v.id IS NOT NULL)", {notes.trimmed(), employeeId, vehicleId, clientId, vehicleId});
         if (!query.numRowsAffected())
-            throw std::runtime_error("Selecione um veículo do cliente e um funcionário ativo.");
+            throw std::runtime_error("Selecione um cliente e um funcionário ativo. Se informar um veículo, ele deve pertencer ao cliente.");
     });
 }
 

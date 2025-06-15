@@ -92,5 +92,14 @@ void prepareWorkshop(Database &db)
             R"(ALTER TABLE order_items ADD COLUMN is_external INTEGER NOT NULL DEFAULT 0
                CHECK(is_external=0 OR (is_external=1 AND product_id IS NULL AND quantity=1)))"
         },
+        {
+            R"(ALTER TABLE orders ADD COLUMN selected_vehicle_id INTEGER REFERENCES vehicles(id))",
+            R"(UPDATE orders SET selected_vehicle_id=vehicle_id)",
+            R"(ALTER TABLE orders ADD COLUMN client_id INTEGER REFERENCES clients(id)
+               CHECK(client_id IS NOT NULL OR selected_vehicle_id IS NOT NULL))",
+            R"(UPDATE orders SET client_id=(SELECT v.client_id FROM vehicles v WHERE v.id=orders.vehicle_id))",
+            R"(ALTER TABLE orders DROP COLUMN vehicle_id)",
+            R"(ALTER TABLE orders RENAME COLUMN selected_vehicle_id TO vehicle_id)"
+        },
     });
 }

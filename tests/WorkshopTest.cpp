@@ -15,17 +15,25 @@ private slots:
     void migratesOrderStatuses()
     {
         Database db(":memory:");
-        db.execute("CREATE TABLE orders(id INTEGER PRIMARY KEY,closed TEXT)");
-        db.execute("INSERT INTO orders VALUES (1,NULL),(2,'2026-01-15 12:00:00')");
-        db.execute("CREATE TABLE order_items(product_id INTEGER, quantity INTEGER)");
-        db.execute("INSERT INTO order_items VALUES (NULL,2),(1,3)");
+        db.execute("CREATE TABLE clients(id INTEGER PRIMARY KEY)");
+        db.execute("CREATE TABLE vehicles(id INTEGER PRIMARY KEY,client_id INTEGER NOT NULL REFERENCES clients(id))");
+        db.execute("CREATE TABLE orders(id INTEGER PRIMARY KEY,vehicle_id INTEGER NOT NULL REFERENCES vehicles(id),closed TEXT)");
+        db.execute("CREATE TABLE order_items(order_id INTEGER REFERENCES orders(id),product_id INTEGER,quantity INTEGER)");
+        db.execute("INSERT INTO clients VALUES (8)");
+        db.execute("INSERT INTO vehicles VALUES (3,8)");
+        db.execute("INSERT INTO orders VALUES (1,3,NULL),(2,3,'2026-01-15 12:00:00')");
+        db.execute("INSERT INTO order_items VALUES (1,NULL,2),(2,1,3)");
         db.execute("PRAGMA user_version = 17");
         prepareWorkshop(db);
         const auto orders = db.rows("SELECT * FROM orders ORDER BY id");
         QCOMPARE(orders.first().toMap().value("stage").toString(), "Em aberto");
         QCOMPARE(orders.last().toMap().value("stage").toString(), "Finalizada");
-        for (const auto &order : orders)
+        for (const auto &order : orders) {
             QCOMPARE(order.toMap().value("payment_status").toString(), "Não informado");
+            QCOMPARE(order.toMap().value("vehicle_id").toInt(), 3);
+            QCOMPARE(order.toMap().value("client_id").toInt(), 8);
+        }
+        QVERIFY(db.rows("PRAGMA foreign_key_check").isEmpty());
         QCOMPARE(orders.last().toMap().value("closed").toString(), "2026-01-15 12:00:00");
         QCOMPARE(db.rows("SELECT * FROM order_items WHERE is_external=0").size(), 2);
     }
@@ -260,6 +268,30 @@ private slots:
         const auto items = shop.orderItems(1);
         QCOMPARE(items.first().toMap().value("subtotal").toInt(), 5000);
         QCOMPARE(items.last().toMap().value("subtotal").toInt(), 500);
+    }
+
+    void openOrderWithoutVehicle()
+    {
+        Database db(":memory:");
+        prepareWorkshop(db);
+        Workshop shop(db);
+        QVERIFY(shop.addClient("Beto", "456"));
+        QVERIFY(shop.saveEmployee(0, "Rui", ""));
+        QVERIFY(!shop.openOrder(0, 0, 1, ""));
+        QVERIFY(!shop.openOrder(1, 0, 0, ""));
+        QVERIFY(!shop.openOrder(1, 99, 1, ""));
+        QVERIFY(shop.openOrder(1, 0, 1, "Peças"));
+        const auto order = shop.orders().first().toMap();
+        QCOMPARE(order.value("client_id").toInt(), 1);
+        QCOMPARE(order.value("client_name").toString(), "Beto");
+        QCOMPARE(order.value("client_phone").toString(), "456");
+        QVERIFY(order.value("vehicle_id").isNull());
+        QVERIFY(order.value("plate").toString().isEmpty());
+        QVERIFY(order.value("model").toString().isEmpty());
+        QCOMPARE(order.value("summary").toString(), "Não iniciada · Pendente");
+        QVERIFY(shop.setEmployeeActive(1, false));
+        QVERIFY(!shop.openOrder(1, 0, 1, ""));
+        QCOMPARE(shop.orders().size(), 1);
     }
 
     void orderRequiresMatchingVehicleAndActiveEmployee()
