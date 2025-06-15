@@ -197,6 +197,7 @@ private slots:
         QVERIFY(content.contains("Pagamento: Pagando parcelado"));
         QVERIFY(content.contains("Finalizada em " + shop.orders().first().toMap().value("closed").toString()));
         QVERIFY(content.contains("João & Filhos"));
+        QVERIFY(content.contains("Veículo · ABC1234 · Ka"));
         QVERIFY(content.contains("Inspeção <inicial>"));
         QVERIFY(content.contains("Revisão 120"));
         QVERIFY(content.contains(QRegularExpression("F01 · Filtro[^\n]*\n[^\n]*Tipo A")));
@@ -214,9 +215,8 @@ private slots:
         prepareWorkshop(db);
         Workshop shop(db);
         QVERIFY(shop.addClient("João & Filhos", "123"));
-        QVERIFY(shop.addVehicle(1, "ABC1234", "Ka"));
         QVERIFY(shop.saveEmployee(0, "Rui", ""));
-        QVERIFY(shop.openOrder(1, 1, 1, "Revisão"));
+        QVERIFY(shop.openOrder(1, 0, 1, "Revisão"));
         QTemporaryDir output;
         const QString path = output.filePath("ordem.pdf");
         QVERIFY(shop.exportOrder(1, QUrl::fromLocalFile(path)));
@@ -224,6 +224,17 @@ private slots:
         QVERIFY(pdf.open(QIODevice::ReadOnly));
         QCOMPARE(pdf.read(5), QByteArray("%PDF-"));
         QVERIFY(!shop.exportOrder(1, QUrl::fromLocalFile(output.filePath("inexistente/os.pdf"))));
+        const QString extractor = QStandardPaths::findExecutable("pdftotext");
+        if (!extractor.isEmpty()) {
+            QProcess reader;
+            reader.start(extractor, {"-layout", path, "-"});
+            QVERIFY(reader.waitForFinished());
+            QCOMPARE(reader.exitCode(), 0);
+            const QString content = QString::fromUtf8(reader.readAllStandardOutput());
+            QVERIFY(content.contains("João & Filhos"));
+            QVERIFY(content.contains("Rui"));
+            QVERIFY(!content.contains("Veículo"));
+        }
     }
 
     void closingOrderIsAtomic()

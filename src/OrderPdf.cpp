@@ -25,10 +25,12 @@ static QString orderHtml(const QVariantMap &order, const QVariantList &items)
                             escaped(order, "payment_status"), escaped(order, "opened"));
     if (!order.value("closed").isNull())
         html += "<br>Finalizada em " + escaped(order, "closed");
-    html += QStringLiteral("</p><p><b>Cliente</b> · %1<br><b>Telefone</b> · %2<br><b>Veículo</b> · %3 · %4"
-                           "<br><b>Responsável</b> · %5</p><p><b>Solicitação</b><br>%6</p>")
-                .arg(escaped(order, "client_name"), escaped(order, "client_phone"), escaped(order, "plate"),
-                     escaped(order, "model"), escaped(order, "employee_name"), escaped(order, "notes"));
+    html += QStringLiteral("</p><p><b>Cliente</b> · %1<br><b>Telefone</b> · %2")
+                .arg(escaped(order, "client_name"), escaped(order, "client_phone"));
+    if (!order.value("vehicle_id").isNull())
+        html += QStringLiteral("<br><b>Veículo</b> · %1 · %2").arg(escaped(order, "plate"), escaped(order, "model"));
+    html += QStringLiteral("<br><b>Responsável</b> · %1</p><p><b>Solicitação</b><br>%2</p>")
+                .arg(escaped(order, "employee_name"), escaped(order, "notes"));
     html += "<table width='100%' cellspacing='0' cellpadding='5'><thead><tr bgcolor='#e1ebe5'>"
             "<th align='left'>Tipo</th><th align='left'>Descrição</th><th>Qtd.</th>"
             "<th align='right'>Unitário</th><th align='right'>Subtotal</th></tr></thead>";
