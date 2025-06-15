@@ -80,6 +80,39 @@ private slots:
         }
     }
 
+    void historyFollowsClientId()
+    {
+        Database db(":memory:");
+        prepareWorkshop(db);
+        Workshop shop(db);
+        QVERIFY(shop.addClient("Ana", "123"));
+        QVERIFY(shop.addClient("Ana", "456"));
+        QVERIFY(shop.addVehicle(1, "AAA1234", "Uno"));
+        QVERIFY(shop.addVehicle(1, "BBB1234", "Ka"));
+        QVERIFY(shop.saveEmployee(0, "Rui", ""));
+        QVERIFY(shop.openOrder(1, 1, 1, "Revisão"));
+        QVERIFY(shop.addService(1, "Diagnóstico", 1, 1250));
+        QVERIFY(shop.closeOrder(1));
+        QVERIFY(shop.openOrder(2, 0, 1, "Pedido separado"));
+        QVERIFY(shop.openOrder(1, 2, 1, "Pneus"));
+        QVERIFY(shop.openOrder(1, 0, 1, "Guincho"));
+        QVERIFY(shop.editClient(1, "Ana Silva", "123"));
+        const auto history = shop.clientOrders(1);
+        QCOMPARE(history.size(), 3);
+        QCOMPARE(history.at(0).toMap().value("id").toInt(), 4);
+        QVERIFY(history.at(0).toMap().value("plate").toString().isEmpty());
+        QCOMPARE(history.at(1).toMap().value("plate").toString(), "BBB1234");
+        const auto closed = history.at(2).toMap();
+        QCOMPARE(closed.value("id").toInt(), 1);
+        QCOMPARE(closed.value("total").toInt(), 1250);
+        QCOMPARE(closed.value("employee_name").toString(), "Rui");
+        QCOMPARE(closed.value("stage").toString(), "Finalizada");
+        const auto other = shop.clientOrders(2);
+        QCOMPARE(other.size(), 1);
+        QCOMPARE(other.first().toMap().value("id").toInt(), 2);
+        QVERIFY(shop.clientOrders(0).isEmpty());
+    }
+
     void historyFollowsEmployeeId()
     {
         Database db(":memory:");

@@ -54,11 +54,21 @@ QVariantList Workshop::orders()
                 + orderTotals + "GROUP BY o.id ORDER BY o.id DESC");
 }
 
+QVariantList Workshop::clientOrders(int clientId)
+{
+    return orderHistory("o.client_id", clientId);
+}
+
 QVariantList Workshop::employeeOrders(int employeeId)
 {
+    return orderHistory("o.employee_id", employeeId);
+}
+
+QVariantList Workshop::orderHistory(const QString &contactColumn, int contactId)
+{
     return list("SELECT o.id,printf('OS %05d',o.id) AS number,o.opened,o.closed,o.stage,o.payment_status,o.client_name,"
-                "o.plate,o.model,o.notes,GROUP_CONCAT(i.description, char(10)) AS items,"
-                + orderTotals + "WHERE o.employee_id=? GROUP BY o.id ORDER BY o.opened DESC,o.id DESC", {employeeId});
+                "o.employee_name,o.plate,o.model,o.notes,GROUP_CONCAT(i.description, char(10)) AS items,"
+                + orderTotals + "WHERE " + contactColumn + "=? GROUP BY o.id ORDER BY o.opened DESC,o.id DESC", {contactId});
 }
 
 bool Workshop::openOrder(int clientId, int vehicleId, int employeeId, const QString &notes)

@@ -17,6 +17,7 @@ public:
     explicit Workshop(Database &database) : db(database) {}
     int revision() const { return generation; }
     Q_INVOKABLE QVariantList clients();
+    Q_INVOKABLE QVariantList clientOrders(int clientId);
     Q_INVOKABLE bool addClient(const QString &name, const QString &phone);
 
     Q_INVOKABLE bool editClient(int id, const QString &name, const QString &phone);
@@ -63,6 +64,7 @@ signals:
     void failed(const QString &message);
 
 private:
+    QVariantList orderHistory(const QString &contactColumn, int contactId);
     void requireOpen(int orderId);
     void moveStock(int productId, int quantity, const QString &reason, qint64 totalCents);
     Database &db;
