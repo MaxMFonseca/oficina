@@ -123,6 +123,7 @@ ColumnLayout {
             Layout.fillHeight: true
             ScrollView {
                 id: scroll
+                objectName: "recordEditor"
                 clip: true
                 anchors.fill: parent
                 contentWidth: availableWidth

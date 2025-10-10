@@ -20,8 +20,9 @@ ColumnLayout {
 
     Label { text: "Estoque"; font.pixelSize: 20; font.bold: true; Layout.topMargin: 14 }
     Label { text: "Saldo atual: " + section.movements.reduce((sum, row) => sum + row.quantity, 0) }
-    RowLayout {
+    GridLayout {
         Layout.fillWidth: true
+        columns: width < 380 ? 1 : 2
         ColumnLayout {
             Layout.fillWidth: true
             spacing: 3
@@ -33,10 +34,11 @@ ColumnLayout {
                 Accessible.name: "Movimento"
             }
         }
-        Entry { id: quantity; caption: "Quantidade"; validator: RegularExpressionValidator { regularExpression: /[0-9]{1,6}/ } }
+        Entry { id: quantity; caption: "Quantidade"; inputMethodHints: Qt.ImhDigitsOnly; validator: RegularExpressionValidator { regularExpression: /[0-9]{1,6}/ } }
     }
-    RowLayout {
+    GridLayout {
         Layout.fillWidth: true
+        columns: width < 380 ? 1 : 2
         ColumnLayout {
             Layout.fillWidth: true
             spacing: 3

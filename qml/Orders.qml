@@ -118,7 +118,9 @@ RecordPage {
             visible: !!page.current?.closed
             text: "Finalizada em " + (page.current?.closed ?? "")
         }
-        RowLayout {
+        GridLayout {
+            Layout.fillWidth: true
+            columns: width < 380 ? 1 : 2
             ColumnLayout {
                 Label { text: "Etapa de atendimento" }
                 ComboBox {
@@ -178,12 +180,14 @@ RecordPage {
             title: "Finalizar ordem de serviço?"
             modal: true
             anchors.centerIn: Overlay.overlay
-            width: 440
+            width: Math.min(440, page.Window.width - 24)
+            implicitHeight: header.implicitHeight + footer.implicitHeight + explanation.implicitHeight + topPadding + bottomPadding + 2 * spacing
             footer: DialogButtonBox {
                 Button { text: "Cancelar"; DialogButtonBox.buttonRole: DialogButtonBox.RejectRole }
                 Button { text: "Confirmar finalização"; DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole }
             }
             contentItem: Label {
+                id: explanation
                 wrapMode: Text.Wrap
                 text: "As peças serão baixadas do estoque e a OS será encerrada."
             }

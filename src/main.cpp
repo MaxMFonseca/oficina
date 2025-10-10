@@ -13,7 +13,9 @@ int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
     app.setApplicationName("Oficina");
+#ifndef Q_OS_ANDROID
     QQuickStyle::setStyle("Fusion");
+#endif
     std::unique_ptr<Database> db;
     std::unique_ptr<Workshop> workshop;
     QQmlApplicationEngine engine;

@@ -2,6 +2,7 @@ import QtQuick
 
 Entry {
     id: price
+    inputMethodHints: Qt.ImhFormattedNumbersOnly
     caption: "Valor unitário (R$)"
     property int wholeDigits: 6
     readonly property var pattern: new RegExp("^[0-9]{1," + wholeDigits + "}([,.][0-9]{1,2})?$")

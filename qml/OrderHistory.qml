@@ -48,8 +48,9 @@ ColumnLayout {
         placeholderText: "Nº da OS, " + (history.byClient ? "responsável" : "cliente")
                          + ", placa, modelo, descrição, etapa ou pagamento"
     }
-    RowLayout {
+    GridLayout {
         Layout.fillWidth: true
+        columns: width < 440 ? 1 : 2
         OrderDateRange { id: dates }
         Button {
             Layout.alignment: Qt.AlignBottom
@@ -103,6 +104,8 @@ ColumnLayout {
                 }
                 Label { text: "Pagamento: " + modelData.payment_status }
                 Label {
+                    Layout.fillWidth: true
+                    wrapMode: Text.Wrap
                     text: "Abertura: " + Qt.formatDate(modelData.opened.slice(0, 10), "dd/MM/yyyy")
                           + " " + modelData.opened.slice(11, 16)
                           + "   ·   Total: " + totals.money(modelData.total)

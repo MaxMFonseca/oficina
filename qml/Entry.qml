@@ -5,6 +5,7 @@ import QtQuick.Layouts
 ColumnLayout {
     property string caption
     property alias text: field.text
+    property alias inputMethodHints: field.inputMethodHints
     property alias validator: field.validator
     property alias placeholderText: field.placeholderText
     Layout.fillWidth: true

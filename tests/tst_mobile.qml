@@ -63,4 +63,37 @@ TestCase {
         tap(app.footer, "Funcionários")
         tap(app.contentItem, "Adicionar funcionário")
     }
+
+    function test_orderDetails() {
+        failOnWarning(/.*/)
+        app.width = 360
+        app.height = 640
+        tap(app.footer, "OS")
+        verify(workshop.addClient("Rita", ""))
+        verify(workshop.saveEmployee(0, "João", ""))
+        const client = workshop.clients().find(row => row.name === "Rita")
+        const employee = workshop.employees().find(row => row.name === "João")
+        verify(workshop.openOrder(client.id, 0, employee.id, "Orçamento"))
+        const order = workshop.orders()[0]
+        verify(workshop.addExternalCharge(order.id, "Guincho", 1900))
+        tap(app.contentItem, order.name + "\n" + order.summary)
+        const editor = findControl(app.contentItem, item => item.objectName === "recordEditor")
+        verify(!!editor)
+        tryVerify(() => editor.height > app.height / 2 && editor.contentHeight > editor.height)
+        const closeButton = findControl(editor, item => item.text === "Finalizar OS")
+        verify(!!closeButton)
+        tryVerify(() => {
+            const pos = closeButton.mapToItem(editor.contentItem.contentItem, 0, 0)
+            editor.contentItem.contentY = Math.min(pos.y, editor.contentHeight - editor.height)
+            const y = closeButton.mapToItem(editor, 0, 0).y
+            return y >= 0 && y + closeButton.height <= editor.height
+        })
+        tap(editor, "Finalizar OS")
+        const page = findControl(app.contentItem, item => item.title === "Ordens de serviço")
+        const dialog = findChild(page, "closeOrderDialog")
+        tryCompare(dialog, "opened", true)
+        verify(dialog.width <= app.width - 16)
+        dialog.accept()
+        verify(!!workshop.orders()[0].closed)
+    }
 }
