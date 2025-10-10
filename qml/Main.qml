@@ -5,20 +5,37 @@ import QtQuick.Layouts
 ApplicationWindow {
     id: window
     visible: true
-    width: 1180
-    height: 780
-    minimumWidth: 900
-    minimumHeight: 620
+    width: Qt.platform.os === "android" ? Screen.width : 1180
+    height: Qt.platform.os === "android" ? Screen.height : 780
+    readonly property bool compact: width < 900 || height < 520
     title: "Oficina"
     color: "#f4f5f2"
     palette.highlight: "#216855"
-    font.family: "Inter"
+    font.family: Qt.platform.os === "android" ? "Roboto" : "Inter"
     font.pixelSize: 15
 
+    footer: TabBar {
+        visible: window.compact
+        currentIndex: window.page
+        Repeater {
+            model: window.pages
+            TabButton {
+                required property var modelData
+                required property int index
+                text: index === 0 ? "OS" : modelData[0]
+                Accessible.name: modelData[0]
+                font.pixelSize: 13
+                horizontalPadding: 2
+                implicitHeight: 48
+                onClicked: window.page = index
+            }
+        }
+    }
     RowLayout {
         anchors.fill: parent
         spacing: 0
         Rectangle {
+            visible: !window.compact
             Layout.fillHeight: true
             Layout.preferredWidth: 210
             color: "#193b32"
@@ -63,7 +80,7 @@ ApplicationWindow {
         StackLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            Layout.margins: 26
+            Layout.margins: window.compact ? 8 : 26
             currentIndex: window.page
             Repeater {
                 model: window.pages
@@ -86,7 +103,7 @@ ApplicationWindow {
         property string text
         anchors.centerIn: parent
         modal: true
-        width: 420
+        width: Math.min(420, window.width - 24)
         title: "Operação não concluída"
         contentItem: Label { text: failure.text; wrapMode: Text.Wrap }
         standardButtons: Dialog.Ok

@@ -4,6 +4,9 @@ import QtQuick.Layouts
 
 ColumnLayout {
     id: root
+    readonly property bool compact: !!ApplicationWindow.window?.compact
+    property bool showingEditor: false
+    property bool filtersExpanded: false
     property string title
     property string singular
     property string noun: singular.toLowerCase()
@@ -17,27 +20,54 @@ ColumnLayout {
     signal editRecord(var record)
     function choose(record) {
         selected = record
+        showingEditor = !!record
         editRecord(record)
+        scroll.contentItem.contentY = 0
+    }
+    function backToList() {
+        if (!compact || !showingEditor)
+            return false
+        choose(null)
+        return true
     }
     property alias listFilter: filters.data
     property string secondary: ""
     default property alias fields: editor.data
-    spacing: 16
+    spacing: compact ? 6 : 16
 
-    Label { text: root.title; font.pixelSize: 30; font.bold: true; color: "#193b32" }
+    Shortcut {
+        sequence: "Back"
+        enabled: root.visible && root.compact && root.showingEditor
+        onActivated: root.backToList()
+    }
+    RowLayout {
+        Layout.fillWidth: true
+        Button {
+            visible: root.compact && root.showingEditor
+            text: "Voltar"
+            onClicked: root.backToList()
+        }
+        Label { text: root.title; font.pixelSize: root.compact ? 23 : 30; font.bold: true; color: "#193b32" }
+    }
     RowLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
         spacing: 20
         Frame {
+            visible: !root.compact || !root.showingEditor
             Layout.fillHeight: true
+            Layout.fillWidth: root.compact
             Layout.preferredWidth: 270
             ColumnLayout {
+                id: listColumn
                 anchors.fill: parent
                 Button {
                     text: "Adicionar " + root.noun
                     Layout.fillWidth: true
-                    onClicked: root.choose(null)
+                    onClicked: {
+                        root.choose(null)
+                        root.showingEditor = true
+                    }
                 }
                 TextField {
                     id: search
@@ -45,10 +75,24 @@ ColumnLayout {
                     placeholderText: "Pesquisar"
                     Accessible.name: "Pesquisar registros"
                 }
-                ColumnLayout {
-                    id: filters
+                Button {
+                    visible: root.compact && filters.children.length > 0
+                    text: "Filtros"
+                    checkable: true
+                    checked: root.filtersExpanded
+                    onClicked: root.filtersExpanded = checked
+                }
+                ScrollView {
+                    id: filterScroll
                     Layout.fillWidth: true
-                    visible: children.length > 0
+                    Layout.preferredHeight: root.compact ? Math.min(filters.implicitHeight, listColumn.height * 0.4) : filters.implicitHeight
+                    visible: filters.children.length > 0 && (!root.compact || root.filtersExpanded)
+                    contentWidth: availableWidth
+                    clip: true
+                    ColumnLayout {
+                        id: filters
+                        width: filterScroll.availableWidth
+                    }
                 }
                 ListView {
                     Layout.fillHeight: true
@@ -74,10 +118,12 @@ ColumnLayout {
             }
         }
         Frame {
+            visible: !root.compact || root.showingEditor
             Layout.fillWidth: true
             Layout.fillHeight: true
             ScrollView {
                 id: scroll
+                clip: true
                 anchors.fill: parent
                 contentWidth: availableWidth
                 ColumnLayout {
