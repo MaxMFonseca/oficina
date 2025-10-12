@@ -1,5 +1,7 @@
 #include "Workshop.h"
 
+#include <QBuffer>
+#include <QFile>
 #include <QLocale>
 #include <QPageSize>
 #include <QPdfWriter>
@@ -77,11 +79,8 @@ bool Workshop::exportOrder(int orderId, const QUrl &destination)
             order = orders.first().toMap();
             items = db.rows("SELECT * FROM order_items WHERE order_id=? ORDER BY id", {orderId});
         });
-        QSaveFile file(destination.toLocalFile());
-        if (!destination.isLocalFile() || !file.open(QIODevice::WriteOnly))
-            throw std::runtime_error("Não foi possível abrir o destino do PDF.");
-        {
-            QPdfWriter writer(&file);
+        const auto render = [&](QIODevice &device) {
+            QPdfWriter writer(&device);
             writer.setTitle(QString("Ordem de serviço %1").arg(orderId));
             writer.setPageSize(QPageSize(QPageSize::A4));
             writer.setPageMargins(QMarginsF(16, 16, 16, 16), QPageLayout::Millimeter);
@@ -89,7 +88,23 @@ bool Workshop::exportOrder(int orderId, const QUrl &destination)
             document.setDefaultFont(QFont("Sans Serif", 10));
             document.setHtml(orderHtml(order, items));
             document.print(&writer);
+        };
+#ifdef Q_OS_ANDROID
+        if (destination.scheme() == "content") {
+            QBuffer buffer;
+            buffer.open(QIODevice::WriteOnly);
+            render(buffer);
+            QFile document(destination.toString(QUrl::FullyEncoded));
+            if (!document.open(QIODevice::WriteOnly | QIODevice::Truncate)
+                || document.write(buffer.data()) != buffer.size() || !document.flush())
+                throw std::runtime_error(document.errorString().toStdString());
+            return true;
         }
+#endif
+        QSaveFile file(destination.toLocalFile());
+        if (!destination.isLocalFile() || !file.open(QIODevice::WriteOnly))
+            throw std::runtime_error("Não foi possível abrir o destino do PDF.");
+        render(file);
         if (!file.commit())
             throw std::runtime_error(file.errorString().toStdString());
         return true;
