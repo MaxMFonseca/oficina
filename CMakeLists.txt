@@ -11,8 +11,20 @@ qt_add_executable(oficina src/main.cpp)
 target_link_libraries(oficina PRIVATE workshop Qt6::Quick Qt6::QuickControls2)
 file(GLOB screens CONFIGURE_DEPENDS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} qml/*.qml)
 qt_add_resources(oficina screens PREFIX "/" FILES ${screens})
+if(ANDROID)
+    if(QT_KNOWN_POLICY_QTP0002)
+        qt_policy(SET QTP0002 NEW)
+    endif()
+    set_target_properties(oficina PROPERTIES
+        QT_ANDROID_PACKAGE_NAME "br.com.oficina.gestor"
+        QT_ANDROID_APP_NAME "Oficina"
+        QT_ANDROID_VERSION_NAME "${PROJECT_VERSION}"
+        QT_ANDROID_VERSION_CODE 1
+        QT_QML_ROOT_PATH "${CMAKE_CURRENT_SOURCE_DIR}/qml"
+    )
+endif()
 include(CTest)
-if(BUILD_TESTING)
+if(BUILD_TESTING AND NOT ANDROID)
     find_package(Qt6 REQUIRED COMPONENTS Test QuickTest)
     qt_add_executable(workshop_tests tests/WorkshopTest.cpp)
     target_link_libraries(workshop_tests PRIVATE workshop Qt6::Test)
